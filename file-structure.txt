@@ -1,0 +1,22 @@
+extension/
+├── js/
+│   ├── xrechnung-parser.js
+│   └── xrechnung-renderer.js
+├── popup/
+│   ├── popup.html
+│   ├── popup.js
+│   └── popup.css
+├── viewer/
+│   ├── viewer.html
+│   ├── viewer.js
+│   └── viewer.css
+├── manifest.json
+├── background.js
+└── content.js
+
+xrechnung-saas/
+├── xrechnung-reader.component
+├── xrechnung-reader.html
+├── de
+├── en
+└── invoice.interface

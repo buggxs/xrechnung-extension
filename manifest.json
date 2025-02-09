@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "XRechnung Viewer",
+  "version": "1.0",
+  "description": "View XRechnung XML files in a human-readable format",
+  "permissions": ["activeTab", "storage", "scripting", "tabs"],
+  "host_permissions": ["file://*/*.xml", "http://*/*.xml", "https://*/*.xml"],
+  "content_scripts": [
+    {
+      "matches": [
+        "file://*/*.xml",
+        "http://*/*.xml",
+        "https://*/*.xml",
+        "file://*/*.XML",
+        "http://*/*.XML",
+        "https://*/*.XML"
+      ],
+      "js": [
+        "js/xrechnung-parser.js",
+        "js/xrechnung-renderer.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "viewer/viewer.html",
+        "viewer/viewer.js",
+        "viewer/viewer.css",
+        "js/xrechnung-parser.js",
+        "js/xrechnung-renderer.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
