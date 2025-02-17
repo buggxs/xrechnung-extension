@@ -3,17 +3,44 @@
 <head>
   <title>XRechnung Viewer</title>
   <link rel="stylesheet" href="popup.css">
+  <meta charset="UTF-8">
 </head>
 <body>
   <div class="popup-container">
-    <h2>XRechnung Viewer</h2>
-    <div class="settings">
-      <label>
-        Dark Mode
-        <input type="checkbox" id="darkMode">
-      </label>
+    <!-- Logo und Header -->
+    <div class="header">
+      <img src="../images/logo.png" alt="XRechnung Viewer" class="logo">
+      <h1>XRechnung Viewer</h1>
+    </div>
+
+    <!-- Beschreibung -->
+    <div class="description">
+      <p>Visualisieren Sie XRechnung XML-Dateien direkt in Ihrem Browser. Einfach, schnell und sicher.</p>
+      <ul class="features">
+        <li><span class="check-icon">✓</span> Automatische XML-Erkennung</li>
+        <li><span class="check-icon">✓</span> Übersichtliche Darstellung</li>
+        <li><span class="check-icon">✓</span> DSGVO-konform</li>
+      </ul>
+    </div>
+
+    <!-- Web App Promotion -->
+    <div class="webapp-promo">
+      <p>Mehr Funktionen in unserer Web-App:</p>
+      <a href="https://www.erechnung-digital.de/" target="_blank" class="webapp-link">
+        <span>Zur Web-App</span>
+        <svg class="external-link-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Version 1.0 | <a href="https://www.erechnung-digital.de/datenschutz" target="_blank">Datenschutz</a></p>
     </div>
   </div>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
