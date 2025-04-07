@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "XRechnung Viewer",
-  "version": "1.0",
-  "description": "View XRechnung XML files in a human-readable format",
-  "permissions": ["activeTab", "storage", "scripting", "tabs"],
+  "version": "1.0.1",
+  "description": "Darstellung von E-Rechnnungen im XRechnung format als lesbares Format für Menschen",
+  "permissions": ["storage"],
   "host_permissions": ["file://*/*.xml", "http://*/*.xml", "https://*/*.xml"],
   "icons": {
     "16": "images/e-rechnung digital icon 16.png",
