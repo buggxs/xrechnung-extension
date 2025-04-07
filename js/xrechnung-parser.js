@@ -22,27 +22,46 @@ class XRechnungParser {
     }
 
     getElementText(element, tagName) {
+        // Prüfen ob element existiert
+        if (!element) return '';
+        
+        // Namespace-bewusster Zugriff bei Pfaden mit "/"-Notation
+        if (tagName.includes('/')) {
+            const parts = tagName.split('/');
+            let currentElement = element;
+            
+            for (const part of parts) {
+                if (!currentElement) return '';
+                const elements = currentElement.getElementsByTagName(part);
+                if (!elements || elements.length === 0) return '';
+                currentElement = elements[0];
+            }
+            
+            return currentElement ? (currentElement.textContent || '').trim() : '';
+        }
+        
+        // Direkter Zugriff für einfache Tags
         const foundElement = element.getElementsByTagName(tagName)[0];
-        return foundElement ? foundElement.textContent.trim() : '';
+        return foundElement ? (foundElement.textContent || '').trim() : '';
     }
 
     extractPartyInfo(doc, partyType) {
-        const partyNode = doc.getElementsByTagName(`cac:${partyType}`)[0];
-        if (!partyNode) return null;
-
-        const partyElement = partyNode.getElementsByTagName('cac:Party')[0];
-        if (!partyElement) return null;
-
-        const postalAddress = partyElement.getElementsByTagName('cac:PostalAddress')[0];
-
+        const partyNode = doc?.getElementsByTagName(`cac:${partyType}`)?.[0];
+        if (!partyNode) return {};  // Leeres Objekt statt null zurückgeben
+    
+        const partyElement = partyNode?.getElementsByTagName('cac:Party')?.[0];
+        if (!partyElement) return {};
+    
+        const postalAddress = partyElement?.getElementsByTagName('cac:PostalAddress')?.[0] || {};
+    
         return {
-            name: this.getElementText(partyElement, 'cbc:Name'),
-            taxId: this.getElementText(partyElement, 'cbc:CompanyID'),
-            address: this.getElementText(postalAddress, 'cbc:StreetName'),
-            city: this.getElementText(postalAddress, 'cbc:CityName'),
-            postalCode: this.getElementText(postalAddress, 'cbc:PostalZone'),
-            email: this.getElementText(partyElement, 'cbc:ElectronicMail'),
-            leitwegId: this.getElementText(partyElement, 'cbc:EndpointID')
+            name: this.getElementText(partyElement, 'cbc:Name') || '',
+            taxId: this.getElementText(partyElement, 'cbc:CompanyID') || '',
+            address: this.getElementText(postalAddress, 'cbc:StreetName') || '',
+            city: this.getElementText(postalAddress, 'cbc:CityName') || '',
+            postalCode: this.getElementText(postalAddress, 'cbc:PostalZone') || '',
+            email: this.getElementText(partyElement, 'cbc:ElectronicMail') || '',
+            leitwegId: this.getElementText(partyElement, 'cbc:EndpointID') || ''
         };
     }
 
