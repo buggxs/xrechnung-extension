@@ -1,10 +1,16 @@
 {
   "manifest_version": 3,
   "name": "XRechnung Viewer",
-  "version": "1.0.1",
-  "description": "Darstellung von E-Rechnnungen im XRechnung format als lesbares Format für Menschen",
-  "permissions": ["storage"],
-  "host_permissions": ["file://*/*.xml", "http://*/*.xml", "https://*/*.xml"],
+  "version": "1.1.0",
+  "description": "Zeigt XRechnungen im UBL-Format lokal im Browser lesbar an",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "file://*/*.xml",
+    "http://*/*.xml",
+    "https://*/*.xml"
+  ],
   "icons": {
     "16": "images/e-rechnung digital icon 16.png",
     "32": "images/e-rechnung digital icon 32.png",
@@ -22,23 +28,9 @@
         "https://*/*.XML"
       ],
       "js": [
-        "js/xrechnung-parser.js",
-        "js/xrechnung-renderer.js",
         "content.js"
       ],
       "run_at": "document_start"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "viewer/viewer.html",
-        "viewer/viewer.js",
-        "viewer/viewer.css",
-        "js/xrechnung-parser.js",
-        "js/xrechnung-renderer.js"
-      ],
-      "matches": ["<all_urls>"]
     }
   ],
   "action": {
@@ -53,5 +45,9 @@
   "background": {
     "service_worker": "background.js",
     "type": "module"
+  },
+  "minimum_chrome_version": "112",
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }
 }
