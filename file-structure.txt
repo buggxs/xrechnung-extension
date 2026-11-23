@@ -1,10 +1,10 @@
 extension/
 ├── js/
+│   ├── xrechnung-formatter.js
 │   ├── xrechnung-parser.js
 │   └── xrechnung-renderer.js
 ├── popup/
 │   ├── popup.html
-│   ├── popup.js
 │   └── popup.css
 ├── viewer/
 │   ├── viewer.html
