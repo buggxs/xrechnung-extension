@@ -1,65 +1,47 @@
-// content.js
+/** @type {string[]} */
+const INVOICE_NAMESPACES = [
+    'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
+    'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2',
+    'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100'
+];
+/** @type {string[]} */
+const XML_CONTENT_TYPES = ['application/xml', 'text/xml'];
+/** @type {string} */
+const CHROME_XML_SOURCE_ID = 'webkit-xml-viewer-source-xml';
 
-console.log('XRechnung Viewer Extension loaded');
+function parsePlainText() {
+    /** @type {string} */
+    const text = document.body?.textContent.trim() ?? '';
 
-function isXRechnungXML(content) {
-  return content.includes('urn:cen.eu:en16931:2017') || 
-         content.includes('xrechnung') ||
-         content.includes('Invoice xmlns');
+    return new DOMParser().parseFromString(text, 'application/xml');
 }
 
-function openViewerTab(originalXML, invoiceData, settings) {
-    // Send message to background script to open viewer
-    chrome.runtime.sendMessage({
-        action: 'openViewer',
-        data: {
-            invoiceData: invoiceData,
-            originalXML: originalXML,
-            settings: settings
-        }
-    });
-}
-
-function init() {
-    console.log('XRechnung Viewer init started');
-    console.log('Content type:', document.contentType);
-    
-    // Get the XML content before we modify anything
-    const originalXML = document.documentElement.outerHTML;
-    console.log('Content includes XRechnung?', isXRechnungXML(originalXML));
-
-    // Check if this is an XML file containing XRechnung
-    if ((document.contentType === 'application/xml' || 
-         document.contentType === 'text/xml' ||
-         document.contentType === 'text/plain') && 
-        isXRechnungXML(originalXML)) {
-        
-        console.log('XRechnung document detected, beginning transformation');
-        
-        try {
-            // Create parser instance
-            const parser = new XRechnungParser();
-            
-            // Parse the XML
-            const invoiceData = parser.parseXRechnung(originalXML);
-            console.log('Parsed invoice data:', invoiceData);
-            
-            // Get dark mode setting and open viewer
-            chrome.storage.local.get('settings', ({ settings }) => {
-                openViewerTab(originalXML, invoiceData, settings);
-                console.log('Opening XRechnung viewer tab');
-            });
-        } catch (error) {
-            console.error('Error parsing/rendering XRechnung:', error);
-        }
-    } else {
-        console.log('Not an XRechnung document, no transformation needed');
+// Chrome replaces the root of unstyled XML with its own viewer and moves the source into a container.
+function getXmlRoot() {
+    if (XML_CONTENT_TYPES.includes(document.contentType)) {
+        return document.getElementById(CHROME_XML_SOURCE_ID)?.firstElementChild ?? document.documentElement;
     }
+
+    return document.contentType === 'text/plain' ? parsePlainText().documentElement : null;
 }
 
-// Run on page load
+function isInvoice(root) {
+    return INVOICE_NAMESPACES.includes(root?.namespaceURI) &&
+        !root.ownerDocument.getElementsByTagName('parsererror').length;
+}
+
+function openViewerForInvoice() {
+    /** @type {Element|null} */
+    const root = getXmlRoot();
+    if (!isInvoice(root)) return;
+
+    /** @type {string} */
+    const xml = new XMLSerializer().serializeToString(root);
+    chrome.runtime.sendMessage({ action: 'openViewer', xml });
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', openViewerForInvoice);
 } else {
-    init();
+    openViewerForInvoice();
 }
