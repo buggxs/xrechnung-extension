@@ -1,3 +1,4 @@
+/* exported XRechnungParser */
 /** @type {string} */
 const CAC_NAMESPACE = 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2';
 /** @type {string} */

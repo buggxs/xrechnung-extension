@@ -1,3 +1,4 @@
+/* exported XRechnungRenderer */
 /**
  * Builds the invoice view from DOM nodes. Invoice values are only added as text,
  * never as HTML, because every invoice is untrusted input.
