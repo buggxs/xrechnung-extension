@@ -6,10 +6,10 @@
   "permissions": ["storage"],
   "host_permissions": ["file://*/*.xml", "http://*/*.xml", "https://*/*.xml"],
   "icons": {
-    "16": "images/e-rechnung digital icon 16.png",
-    "32": "images/e-rechnung digital icon 32.png",
-    "48": "images/e-rechnung digital icon 48.png",
-    "128": "images/e-rechnung digital icon 128.png"
+    "16": "images/e-rechnung-digital-icon-16.png",
+    "32": "images/e-rechnung-digital-icon-32.png",
+    "48": "images/e-rechnung-digital-icon-48.png",
+    "128": "images/e-rechnung-digital-icon-128.png"
   },
   "content_scripts": [
     {
@@ -28,10 +28,10 @@
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "images/e-rechnung digital icon 16.png",
-      "32": "images/e-rechnung digital icon 32.png",
-      "48": "images/e-rechnung digital icon 48.png",
-      "128": "images/e-rechnung digital icon 128.png"
+      "16": "images/e-rechnung-digital-icon-16.png",
+      "32": "images/e-rechnung-digital-icon-32.png",
+      "48": "images/e-rechnung-digital-icon-48.png",
+      "128": "images/e-rechnung-digital-icon-128.png"
     }
   },
   "background": {
