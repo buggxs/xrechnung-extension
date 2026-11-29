@@ -1,3 +1,4 @@
+/* exported XRechnungFormatter */
 /** @type {string} */
 const NOT_SPECIFIED = 'Nicht angegeben';
 /** @type {RegExp} */
