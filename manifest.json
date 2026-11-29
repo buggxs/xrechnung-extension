@@ -3,14 +3,8 @@
   "name": "XRechnung Viewer",
   "version": "1.1.0",
   "description": "Zeigt XRechnungen im UBL-Format lokal im Browser lesbar an",
-  "permissions": [
-    "storage"
-  ],
-  "host_permissions": [
-    "file://*/*.xml",
-    "http://*/*.xml",
-    "https://*/*.xml"
-  ],
+  "permissions": ["storage"],
+  "host_permissions": ["file://*/*.xml", "http://*/*.xml", "https://*/*.xml"],
   "icons": {
     "16": "images/e-rechnung digital icon 16.png",
     "32": "images/e-rechnung digital icon 32.png",
@@ -27,9 +21,7 @@
         "http://*/*.XML",
         "https://*/*.XML"
       ],
-      "js": [
-        "content.js"
-      ],
+      "js": ["content.js"],
       "run_at": "document_start"
     }
   ],
