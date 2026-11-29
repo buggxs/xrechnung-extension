@@ -1,13 +1,17 @@
+/* exported XRechnungParser */
 /** @type {string} */
-const CAC_NAMESPACE = 'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2';
+const CAC_NAMESPACE =
+  'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2';
 /** @type {string} */
-const CBC_NAMESPACE = 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2';
+const CBC_NAMESPACE =
+  'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2';
 /** @type {string} */
-const CII_NAMESPACE = 'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100';
+const CII_NAMESPACE =
+  'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100';
 /** @type {string[]} */
 const UBL_NAMESPACES = [
-    'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
-    'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2'
+  'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
+  'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2',
 ];
 /** @type {string[]} */
 const LINE_ELEMENTS = ['InvoiceLine', 'CreditNoteLine', 'SubInvoiceLine'];
@@ -19,265 +23,338 @@ class UnsupportedInvoiceError extends Error {}
  * elements with the same name can never replace a value. Never calculates amounts.
  */
 class XRechnungParser {
-    parse(xmlString) {
-        /** @type {Document} */
-        const xmlDocument = new DOMParser().parseFromString(xmlString, 'application/xml');
-        this.assertSupported(xmlDocument);
+  parse(xmlString) {
+    /** @type {Document} */
+    const xmlDocument = new DOMParser().parseFromString(
+      xmlString,
+      'application/xml',
+    );
+    this.assertSupported(xmlDocument);
 
-        return this.parseInvoice(xmlDocument.documentElement);
+    return this.parseInvoice(xmlDocument.documentElement);
+  }
+
+  assertSupported(xmlDocument) {
+    if (xmlDocument.getElementsByTagName('parsererror').length) {
+      throw new UnsupportedInvoiceError('Die Datei ist kein gültiges XML.');
     }
-
-    assertSupported(xmlDocument) {
-        if (xmlDocument.getElementsByTagName('parsererror').length) {
-            throw new UnsupportedInvoiceError('Die Datei ist kein gültiges XML.');
-        }
-        /** @type {string|null} */
-        const namespace = xmlDocument.documentElement.namespaceURI;
-        if (namespace === CII_NAMESPACE) {
-            throw new UnsupportedInvoiceError(
-                'Diese Rechnung liegt im CII-Format vor. Dieser Viewer kann nur das UBL-Format anzeigen. ' +
-                'Bitte einen anderen Viewer verwenden, zum Beispiel www.elster.de/eportal/e-rechnung.'
-            );
-        }
-        if (!UBL_NAMESPACES.includes(namespace)) {
-            throw new UnsupportedInvoiceError('Die Datei ist keine XRechnung im UBL-Format.');
-        }
+    /** @type {string|null} */
+    const namespace = xmlDocument.documentElement.namespaceURI;
+    if (namespace === CII_NAMESPACE) {
+      throw new UnsupportedInvoiceError(
+        'Diese Rechnung liegt im CII-Format vor. Dieser Viewer kann nur das UBL-Format anzeigen. ' +
+          'Bitte einen anderen Viewer verwenden, zum Beispiel www.elster.de/eportal/e-rechnung.',
+      );
     }
-
-    parseInvoice(root) {
-        /** @type {string} */
-        const currency = this.text(root, 'cbc:DocumentCurrencyCode');
-
-        return {
-            currency,
-            header: this.parseHeader(root),
-            seller: this.parseParty(this.child(root, 'cac:AccountingSupplierParty/cac:Party')),
-            buyer: this.parseParty(this.child(root, 'cac:AccountingCustomerParty/cac:Party')),
-            payee: this.parseParty(this.child(root, 'cac:PayeeParty')),
-            delivery: this.parseDelivery(root),
-            lines: this.parseLines(root),
-            payment: this.parsePayment(root),
-            totals: this.parseTotals(root, currency),
-            notes: this.texts(root, 'cbc:Note'),
-            documents: this.parseDocuments(root)
-        };
+    if (!UBL_NAMESPACES.includes(namespace)) {
+      throw new UnsupportedInvoiceError(
+        'Die Datei ist keine XRechnung im UBL-Format.',
+      );
     }
+  }
 
-    parseHeader(root) {
-        return {
-            isCreditNote: root.localName === 'CreditNote',
-            typeCode: this.text(root, 'cbc:InvoiceTypeCode') || this.text(root, 'cbc:CreditNoteTypeCode'),
-            number: this.text(root, 'cbc:ID'),
-            issueDate: this.text(root, 'cbc:IssueDate'),
-            dueDate: this.text(root, 'cbc:DueDate') || this.text(root, 'cac:PaymentMeans/cbc:PaymentDueDate'),
-            period: this.parsePeriod(root),
-            buyerReference: this.text(root, 'cbc:BuyerReference'),
-            orderReference: this.text(root, 'cac:OrderReference/cbc:ID'),
-            contractReference: this.text(root, 'cac:ContractDocumentReference/cbc:ID'),
-            projectReference: this.text(root, 'cac:ProjectReference/cbc:ID'),
-            despatchReference: this.text(root, 'cac:DespatchDocumentReference/cbc:ID'),
-            previousInvoices: this.texts(root, 'cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID')
-        };
-    }
+  parseInvoice(root) {
+    /** @type {string} */
+    const currency = this.text(root, 'cbc:DocumentCurrencyCode');
 
-    parseParty(party) {
-        if (!party) return null;
+    return {
+      currency,
+      header: this.parseHeader(root),
+      seller: this.parseParty(
+        this.child(root, 'cac:AccountingSupplierParty/cac:Party'),
+      ),
+      buyer: this.parseParty(
+        this.child(root, 'cac:AccountingCustomerParty/cac:Party'),
+      ),
+      payee: this.parseParty(this.child(root, 'cac:PayeeParty')),
+      delivery: this.parseDelivery(root),
+      lines: this.parseLines(root),
+      payment: this.parsePayment(root),
+      totals: this.parseTotals(root, currency),
+      notes: this.texts(root, 'cbc:Note'),
+      documents: this.parseDocuments(root),
+    };
+  }
 
-        return {
-            name: this.text(party, 'cac:PartyLegalEntity/cbc:RegistrationName') || this.text(party, 'cac:PartyName/cbc:Name'),
-            tradingName: this.text(party, 'cac:PartyName/cbc:Name'),
-            address: this.parseAddress(this.child(party, 'cac:PostalAddress')),
-            vatId: this.findTaxId(party, true),
-            taxNumber: this.findTaxId(party, false),
-            contact: this.text(party, 'cac:Contact/cbc:Name'),
-            phone: this.text(party, 'cac:Contact/cbc:Telephone'),
-            email: this.text(party, 'cac:Contact/cbc:ElectronicMail')
-        };
-    }
+  parseHeader(root) {
+    return {
+      isCreditNote: root.localName === 'CreditNote',
+      typeCode:
+        this.text(root, 'cbc:InvoiceTypeCode') ||
+        this.text(root, 'cbc:CreditNoteTypeCode'),
+      number: this.text(root, 'cbc:ID'),
+      issueDate: this.text(root, 'cbc:IssueDate'),
+      dueDate:
+        this.text(root, 'cbc:DueDate') ||
+        this.text(root, 'cac:PaymentMeans/cbc:PaymentDueDate'),
+      period: this.parsePeriod(root),
+      buyerReference: this.text(root, 'cbc:BuyerReference'),
+      orderReference: this.text(root, 'cac:OrderReference/cbc:ID'),
+      contractReference: this.text(
+        root,
+        'cac:ContractDocumentReference/cbc:ID',
+      ),
+      projectReference: this.text(root, 'cac:ProjectReference/cbc:ID'),
+      despatchReference: this.text(
+        root,
+        'cac:DespatchDocumentReference/cbc:ID',
+      ),
+      previousInvoices: this.texts(
+        root,
+        'cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID',
+      ),
+    };
+  }
 
-    parseAddress(address) {
-        if (!address) return [];
+  parseParty(party) {
+    if (!party) return null;
 
-        return [
-            this.text(address, 'cbc:StreetName'),
-            this.text(address, 'cbc:AdditionalStreetName'),
-            this.text(address, 'cac:AddressLine/cbc:Line'),
-            [this.text(address, 'cbc:PostalZone'), this.text(address, 'cbc:CityName')].join(' ').trim(),
-            this.text(address, 'cac:Country/cbc:IdentificationCode')
-        ].filter(Boolean);
-    }
+    return {
+      name:
+        this.text(party, 'cac:PartyLegalEntity/cbc:RegistrationName') ||
+        this.text(party, 'cac:PartyName/cbc:Name'),
+      tradingName: this.text(party, 'cac:PartyName/cbc:Name'),
+      address: this.parseAddress(this.child(party, 'cac:PostalAddress')),
+      vatId: this.findTaxId(party, true),
+      taxNumber: this.findTaxId(party, false),
+      contact: this.text(party, 'cac:Contact/cbc:Name'),
+      phone: this.text(party, 'cac:Contact/cbc:Telephone'),
+      email: this.text(party, 'cac:Contact/cbc:ElectronicMail'),
+    };
+  }
 
-    findTaxId(party, isVat) {
-        /** @type {Element|undefined} */
-        const taxScheme = this.children(party, 'cac:PartyTaxScheme').find(
-            (scheme) => (this.text(scheme, 'cac:TaxScheme/cbc:ID').toUpperCase() === 'VAT') === isVat
-        );
+  parseAddress(address) {
+    if (!address) return [];
 
-        return this.text(taxScheme, 'cbc:CompanyID');
-    }
+    return [
+      this.text(address, 'cbc:StreetName'),
+      this.text(address, 'cbc:AdditionalStreetName'),
+      this.text(address, 'cac:AddressLine/cbc:Line'),
+      [this.text(address, 'cbc:PostalZone'), this.text(address, 'cbc:CityName')]
+        .join(' ')
+        .trim(),
+      this.text(address, 'cac:Country/cbc:IdentificationCode'),
+    ].filter(Boolean);
+  }
 
-    parseDelivery(root) {
-        /** @type {Element|undefined} */
-        const delivery = this.child(root, 'cac:Delivery');
-        if (!delivery) return null;
+  findTaxId(party, isVat) {
+    /** @type {Element|undefined} */
+    const taxScheme = this.children(party, 'cac:PartyTaxScheme').find(
+      (scheme) =>
+        (this.text(scheme, 'cac:TaxScheme/cbc:ID').toUpperCase() === 'VAT') ===
+        isVat,
+    );
 
-        return {
-            name: this.text(delivery, 'cac:DeliveryParty/cac:PartyName/cbc:Name'),
-            date: this.text(delivery, 'cbc:ActualDeliveryDate'),
-            address: this.parseAddress(this.child(delivery, 'cac:DeliveryLocation/cac:Address'))
-        };
-    }
+    return this.text(taxScheme, 'cbc:CompanyID');
+  }
 
-    parseLines(parent, depth = 0) {
-        return Array.from(parent.children)
-            .filter((element) => element.namespaceURI === CAC_NAMESPACE && LINE_ELEMENTS.includes(element.localName))
-            .flatMap((line) => [this.parseLine(line, depth), ...this.parseLines(line, depth + 1)]);
-    }
+  parseDelivery(root) {
+    /** @type {Element|undefined} */
+    const delivery = this.child(root, 'cac:Delivery');
+    if (!delivery) return null;
 
-    parseLine(line, depth) {
-        /** @type {Element|undefined} */
-        const quantity = this.child(line, 'cbc:InvoicedQuantity') ?? this.child(line, 'cbc:CreditedQuantity');
+    return {
+      name: this.text(delivery, 'cac:DeliveryParty/cac:PartyName/cbc:Name'),
+      date: this.text(delivery, 'cbc:ActualDeliveryDate'),
+      address: this.parseAddress(
+        this.child(delivery, 'cac:DeliveryLocation/cac:Address'),
+      ),
+    };
+  }
 
-        return {
-            depth,
-            id: this.text(line, 'cbc:ID'),
-            quantity: quantity?.textContent.trim() ?? '',
-            unitCode: quantity?.getAttribute('unitCode') ?? '',
-            amount: this.text(line, 'cbc:LineExtensionAmount'),
-            price: this.text(line, 'cac:Price/cbc:PriceAmount'),
-            baseQuantity: this.text(line, 'cac:Price/cbc:BaseQuantity'),
-            period: this.parsePeriod(line),
-            notes: this.texts(line, 'cbc:Note'),
-            allowances: this.parseAllowances(line),
-            ...this.parseItem(this.child(line, 'cac:Item'))
-        };
-    }
+  parseLines(parent, depth = 0) {
+    return Array.from(parent.children)
+      .filter(
+        (element) =>
+          element.namespaceURI === CAC_NAMESPACE &&
+          LINE_ELEMENTS.includes(element.localName),
+      )
+      .flatMap((line) => [
+        this.parseLine(line, depth),
+        ...this.parseLines(line, depth + 1),
+      ]);
+  }
 
-    parseItem(item) {
-        return {
-            name: this.text(item, 'cbc:Name'),
-            description: this.text(item, 'cbc:Description'),
-            sellerItemId: this.text(item, 'cac:SellersItemIdentification/cbc:ID'),
-            buyerItemId: this.text(item, 'cac:BuyersItemIdentification/cbc:ID'),
-            originCountry: this.text(item, 'cac:OriginCountry/cbc:IdentificationCode'),
-            classification: this.text(item, 'cac:CommodityClassification/cbc:ItemClassificationCode'),
-            vatRate: this.text(item, 'cac:ClassifiedTaxCategory/cbc:Percent'),
-            vatCategory: this.text(item, 'cac:ClassifiedTaxCategory/cbc:ID'),
-            properties: this.children(item, 'cac:AdditionalItemProperty').map((property) => ({
-                name: this.text(property, 'cbc:Name'),
-                value: this.text(property, 'cbc:Value')
-            }))
-        };
-    }
+  parseLine(line, depth) {
+    /** @type {Element|undefined} */
+    const quantity =
+      this.child(line, 'cbc:InvoicedQuantity') ??
+      this.child(line, 'cbc:CreditedQuantity');
 
-    parsePeriod(parent) {
-        return {
-            start: this.text(parent, 'cac:InvoicePeriod/cbc:StartDate'),
-            end: this.text(parent, 'cac:InvoicePeriod/cbc:EndDate')
-        };
-    }
+    return {
+      depth,
+      id: this.text(line, 'cbc:ID'),
+      quantity: quantity?.textContent.trim() ?? '',
+      unitCode: quantity?.getAttribute('unitCode') ?? '',
+      amount: this.text(line, 'cbc:LineExtensionAmount'),
+      price: this.text(line, 'cac:Price/cbc:PriceAmount'),
+      baseQuantity: this.text(line, 'cac:Price/cbc:BaseQuantity'),
+      period: this.parsePeriod(line),
+      notes: this.texts(line, 'cbc:Note'),
+      allowances: this.parseAllowances(line),
+      ...this.parseItem(this.child(line, 'cac:Item')),
+    };
+  }
 
-    parseAllowances(parent) {
-        return this.children(parent, 'cac:AllowanceCharge').map((allowance) => ({
-            isCharge: ['true', '1'].includes(this.text(allowance, 'cbc:ChargeIndicator')),
-            reason: this.text(allowance, 'cbc:AllowanceChargeReason'),
-            amount: this.text(allowance, 'cbc:Amount')
-        }));
-    }
+  parseItem(item) {
+    return {
+      name: this.text(item, 'cbc:Name'),
+      description: this.text(item, 'cbc:Description'),
+      sellerItemId: this.text(item, 'cac:SellersItemIdentification/cbc:ID'),
+      buyerItemId: this.text(item, 'cac:BuyersItemIdentification/cbc:ID'),
+      originCountry: this.text(
+        item,
+        'cac:OriginCountry/cbc:IdentificationCode',
+      ),
+      classification: this.text(
+        item,
+        'cac:CommodityClassification/cbc:ItemClassificationCode',
+      ),
+      vatRate: this.text(item, 'cac:ClassifiedTaxCategory/cbc:Percent'),
+      vatCategory: this.text(item, 'cac:ClassifiedTaxCategory/cbc:ID'),
+      properties: this.children(item, 'cac:AdditionalItemProperty').map(
+        (property) => ({
+          name: this.text(property, 'cbc:Name'),
+          value: this.text(property, 'cbc:Value'),
+        }),
+      ),
+    };
+  }
 
-    parsePayment(root) {
-        return {
-            means: this.children(root, 'cac:PaymentMeans').map((means) => this.parsePaymentMeans(means)),
-            terms: this.texts(root, 'cac:PaymentTerms/cbc:Note')
-        };
-    }
+  parsePeriod(parent) {
+    return {
+      start: this.text(parent, 'cac:InvoicePeriod/cbc:StartDate'),
+      end: this.text(parent, 'cac:InvoicePeriod/cbc:EndDate'),
+    };
+  }
 
-    parsePaymentMeans(means) {
-        return {
-            code: this.text(means, 'cbc:PaymentMeansCode'),
-            reference: this.text(means, 'cbc:PaymentID'),
-            account: this.text(means, 'cac:PayeeFinancialAccount/cbc:ID'),
-            accountHolder: this.text(means, 'cac:PayeeFinancialAccount/cbc:Name'),
-            bic: this.text(means, 'cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID'),
-            cardNumber: this.text(means, 'cac:CardAccount/cbc:PrimaryAccountNumberID'),
-            mandate: this.text(means, 'cac:PaymentMandate/cbc:ID'),
-            debitedAccount: this.text(means, 'cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID')
-        };
-    }
+  parseAllowances(parent) {
+    return this.children(parent, 'cac:AllowanceCharge').map((allowance) => ({
+      isCharge: ['true', '1'].includes(
+        this.text(allowance, 'cbc:ChargeIndicator'),
+      ),
+      reason: this.text(allowance, 'cbc:AllowanceChargeReason'),
+      amount: this.text(allowance, 'cbc:Amount'),
+    }));
+  }
 
-    parseTotals(root, currency) {
-        /** @type {Element|undefined} */
-        const monetary = this.child(root, 'cac:LegalMonetaryTotal');
-        /** @type {Element|undefined} */
-        const taxTotal = this.findTaxTotal(root, currency);
+  parsePayment(root) {
+    return {
+      means: this.children(root, 'cac:PaymentMeans').map((means) =>
+        this.parsePaymentMeans(means),
+      ),
+      terms: this.texts(root, 'cac:PaymentTerms/cbc:Note'),
+    };
+  }
 
-        return {
-            lineTotal: this.text(monetary, 'cbc:LineExtensionAmount'),
-            allowances: this.text(monetary, 'cbc:AllowanceTotalAmount'),
-            charges: this.text(monetary, 'cbc:ChargeTotalAmount'),
-            net: this.text(monetary, 'cbc:TaxExclusiveAmount'),
-            tax: this.text(taxTotal, 'cbc:TaxAmount'),
-            gross: this.text(monetary, 'cbc:TaxInclusiveAmount'),
-            prepaid: this.text(monetary, 'cbc:PrepaidAmount'),
-            rounding: this.text(monetary, 'cbc:PayableRoundingAmount'),
-            payable: this.text(monetary, 'cbc:PayableAmount'),
-            allowanceDetails: this.parseAllowances(root),
-            taxDetails: this.parseTaxDetails(taxTotal),
-            thirdPartyPayments: this.texts(root, 'cac:PrepaidPayment/cbc:PaidAmount')
-        };
-    }
+  parsePaymentMeans(means) {
+    return {
+      code: this.text(means, 'cbc:PaymentMeansCode'),
+      reference: this.text(means, 'cbc:PaymentID'),
+      account: this.text(means, 'cac:PayeeFinancialAccount/cbc:ID'),
+      accountHolder: this.text(means, 'cac:PayeeFinancialAccount/cbc:Name'),
+      bic: this.text(
+        means,
+        'cac:PayeeFinancialAccount/cac:FinancialInstitutionBranch/cbc:ID',
+      ),
+      cardNumber: this.text(
+        means,
+        'cac:CardAccount/cbc:PrimaryAccountNumberID',
+      ),
+      mandate: this.text(means, 'cac:PaymentMandate/cbc:ID'),
+      debitedAccount: this.text(
+        means,
+        'cac:PaymentMandate/cac:PayerFinancialAccount/cbc:ID',
+      ),
+    };
+  }
 
-    findTaxTotal(root, currency) {
-        // A second TaxTotal may state the tax in the accounting currency, so match the document currency.
-        return this.children(root, 'cac:TaxTotal').find(
-            (total) => this.child(total, 'cbc:TaxAmount')?.getAttribute('currencyID') === currency
-        );
-    }
+  parseTotals(root, currency) {
+    /** @type {Element|undefined} */
+    const monetary = this.child(root, 'cac:LegalMonetaryTotal');
+    /** @type {Element|undefined} */
+    const taxTotal = this.findTaxTotal(root, currency);
 
-    parseTaxDetails(taxTotal) {
-        return this.children(taxTotal, 'cac:TaxSubtotal').map((subtotal) => ({
-            base: this.text(subtotal, 'cbc:TaxableAmount'),
-            amount: this.text(subtotal, 'cbc:TaxAmount'),
-            rate: this.text(subtotal, 'cac:TaxCategory/cbc:Percent'),
-            category: this.text(subtotal, 'cac:TaxCategory/cbc:ID'),
-            exemptionReason: this.text(subtotal, 'cac:TaxCategory/cbc:TaxExemptionReason')
-        }));
-    }
+    return {
+      lineTotal: this.text(monetary, 'cbc:LineExtensionAmount'),
+      allowances: this.text(monetary, 'cbc:AllowanceTotalAmount'),
+      charges: this.text(monetary, 'cbc:ChargeTotalAmount'),
+      net: this.text(monetary, 'cbc:TaxExclusiveAmount'),
+      tax: this.text(taxTotal, 'cbc:TaxAmount'),
+      gross: this.text(monetary, 'cbc:TaxInclusiveAmount'),
+      prepaid: this.text(monetary, 'cbc:PrepaidAmount'),
+      rounding: this.text(monetary, 'cbc:PayableRoundingAmount'),
+      payable: this.text(monetary, 'cbc:PayableAmount'),
+      allowanceDetails: this.parseAllowances(root),
+      taxDetails: this.parseTaxDetails(taxTotal),
+      thirdPartyPayments: this.texts(root, 'cac:PrepaidPayment/cbc:PaidAmount'),
+    };
+  }
 
-    parseDocuments(root) {
-        return this.children(root, 'cac:AdditionalDocumentReference').map((reference) => ({
-            id: this.text(reference, 'cbc:ID'),
-            description: this.text(reference, 'cbc:DocumentDescription')
-        }));
-    }
+  findTaxTotal(root, currency) {
+    // A second TaxTotal may state the tax in the accounting currency, so match the document currency.
+    return this.children(root, 'cac:TaxTotal').find(
+      (total) =>
+        this.child(total, 'cbc:TaxAmount')?.getAttribute('currencyID') ===
+        currency,
+    );
+  }
 
-    children(parent, path) {
-        return path.split('/').reduce(
-            (elements, step) => elements.flatMap((element) => this.directChildren(element, step)),
-            parent ? [parent] : []
-        );
-    }
+  parseTaxDetails(taxTotal) {
+    return this.children(taxTotal, 'cac:TaxSubtotal').map((subtotal) => ({
+      base: this.text(subtotal, 'cbc:TaxableAmount'),
+      amount: this.text(subtotal, 'cbc:TaxAmount'),
+      rate: this.text(subtotal, 'cac:TaxCategory/cbc:Percent'),
+      category: this.text(subtotal, 'cac:TaxCategory/cbc:ID'),
+      exemptionReason: this.text(
+        subtotal,
+        'cac:TaxCategory/cbc:TaxExemptionReason',
+      ),
+    }));
+  }
 
-    directChildren(element, step) {
-        /** @type {string[]} */
-        const [prefix, localName] = step.split(':');
-        /** @type {string} */
-        const namespace = prefix === 'cac' ? CAC_NAMESPACE : CBC_NAMESPACE;
+  parseDocuments(root) {
+    return this.children(root, 'cac:AdditionalDocumentReference').map(
+      (reference) => ({
+        id: this.text(reference, 'cbc:ID'),
+        description: this.text(reference, 'cbc:DocumentDescription'),
+      }),
+    );
+  }
 
-        return Array.from(element.children).filter(
-            (child) => child.namespaceURI === namespace && child.localName === localName
-        );
-    }
+  children(parent, path) {
+    return path
+      .split('/')
+      .reduce(
+        (elements, step) =>
+          elements.flatMap((element) => this.directChildren(element, step)),
+        parent ? [parent] : [],
+      );
+  }
 
-    child(parent, path) {
-        return this.children(parent, path)[0];
-    }
+  directChildren(element, step) {
+    /** @type {string[]} */
+    const [prefix, localName] = step.split(':');
+    /** @type {string} */
+    const namespace = prefix === 'cac' ? CAC_NAMESPACE : CBC_NAMESPACE;
 
-    text(parent, path) {
-        return this.child(parent, path)?.textContent.trim() ?? '';
-    }
+    return Array.from(element.children).filter(
+      (child) =>
+        child.namespaceURI === namespace && child.localName === localName,
+    );
+  }
 
-    texts(parent, path) {
-        return this.children(parent, path).map((element) => element.textContent.trim()).filter(Boolean);
-    }
+  child(parent, path) {
+    return this.children(parent, path)[0];
+  }
+
+  text(parent, path) {
+    return this.child(parent, path)?.textContent.trim() ?? '';
+  }
+
+  texts(parent, path) {
+    return this.children(parent, path)
+      .map((element) => element.textContent.trim())
+      .filter(Boolean);
+  }
 }
