@@ -52,8 +52,8 @@ const VIEWER_SHOTS = [
   },
   {
     file: 'screenshot-4-zahlung-dunkel.png',
-    title: 'Zahlungsdaten und Leitweg-ID im Blick',
-    subtitle: 'Mit Herkunftshinweis vor der Zahlung',
+    title: 'Zahlungsdaten und Skonto im Blick',
+    subtitle: 'IBAN, Verwendungszweck und Zahlungsziel',
     fixture: 'invoice.xml',
     source: WEB_SOURCE,
     sectionEnd: 'Zahlungsinformationen',
