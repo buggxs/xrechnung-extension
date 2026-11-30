@@ -90,6 +90,16 @@ npm test              # parser tests with node:test, no browser needed
 
 The same checks run in GitHub Actions for every pull request against `main`.
 
+### Icons
+
+The SVG files in `images/` are the source of the icons: `icon.svg` for 32, 48 and 128 px, the simplified `icon-16.svg` for 16 px, `icon-inverse.svg` for blue backgrounds and `logo.svg` (icon and word mark) for documents. Chrome needs PNG files in the manifest. After changing an SVG, render the PNGs again with headless Chrome:
+
+```sh
+scripts/render-icons.sh   # writes images/icon-16.png, icon-32.png, icon-48.png, icon-128.png
+```
+
+The script expects Google Chrome at its default macOS path; set `CHROME=/path/to/chrome` to use another binary.
+
 Tests load the classic browser scripts into a `node:vm` context and use `@xmldom/xmldom` as `DOMParser`. Test invoices are invented sample data, never real invoices.
 
 ## Project structure
@@ -103,7 +113,8 @@ js/xrechnung-formatter.js  Formats amounts, dates, units and codes for display
 js/xrechnung-renderer.js   Builds the invoice view from DOM nodes (text only, no HTML injection)
 viewer/                    Viewer page that shows the invoice
 popup/                     Popup of the toolbar icon
-images/                    Icons and logo
+images/                    Icon sources (SVG) and the PNG icons rendered from them
+scripts/render-icons.sh    Renders the PNG icons from the SVG sources with headless Chrome
 tests/                     Parser tests and fictitious sample invoices
 ```
 
