@@ -1,0 +1,114 @@
+# XRechnung Viewer
+
+A Chrome extension that shows XRechnung e-invoices in UBL format as a readable invoice, locally in your browser.
+
+## Kurz auf Deutsch
+
+**Zweck:** XRechnung Viewer zeigt E-Rechnungen im XRechnung-Format (UBL) als lesbare Rechnung an. Öffnen Sie eine XML-Rechnung in Chrome, und die Erweiterung öffnet automatisch einen neuen Tab mit der Rechnungsansicht.
+
+**Installation:** im Chrome Web Store verfügbar (nach „XRechnung Viewer“ suchen). Für lokale Dateien muss unter `chrome://extensions` → XRechnung Viewer → Details die Option „Zugriff auf Datei-URLs zulassen“ eingeschaltet sein.
+
+**Datenschutz:** Die Rechnung wird nur in Ihrem Browser verarbeitet. Die Erweiterung sendet keine Daten an Server und lädt nichts aus dem Internet nach. Die Rechnung liegt nur so lange im flüchtigen Zwischenspeicher der Erweiterung, bis der Ansichts-Tab geschlossen wird, spätestens bis zum Neustart des Browsers.
+
+**Unterstützt:** XRechnung im UBL-Format (Rechnung und Gutschrift). **Nicht unterstützt:** das CII-Format und ZUGFeRD-/Factur-X-PDFs.
+
+## What it supports
+
+| Format                                 | Status                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| UBL Invoice (`Invoice-2`)              | Supported                                                                |
+| UBL Credit Note (`CreditNote-2`)       | Supported                                                                |
+| UN/CEFACT CII (`CrossIndustryInvoice`) | Not supported. The viewer opens and explains that only UBL can be shown. |
+| ZUGFeRD / Factur-X PDF                 | Not supported. PDF files are not processed.                              |
+
+The viewer shows the values exactly as they are written in the invoice. It does not calculate totals or taxes itself. It displays:
+
+- document title (from the invoice type code), number, dates, billing period and references such as buyer reference / Leitweg-ID
+- seller, buyer and a different payee, with address, VAT ID, tax number and contact
+- delivery information
+- invoice lines, including sub-lines, with quantity, price, line amount, VAT and allowances or charges
+- totals and the VAT breakdown as stated in the invoice
+- payment means (for example IBAN, BIC, payment reference), payment terms including Skonto notes
+- notes and references to supporting documents
+
+The interface is in German. The viewer follows the system's light or dark mode and has a print layout (use the browser's print function).
+
+## Installation
+
+### From the Chrome Web Store
+
+XRechnung Viewer is available in the Chrome Web Store (search for "XRechnung Viewer").
+
+### Unpacked, for development
+
+1. Clone this repository.
+2. Open `chrome://extensions` and switch on **Developer mode**.
+3. Click **Load unpacked** and select the repository folder.
+4. After code changes, click the reload icon of the extension on `chrome://extensions`.
+
+Chrome 112 or newer is required.
+
+## Usage
+
+1. Open an XML invoice in Chrome: a web address or a local file whose path ends in `.xml` or `.XML`.
+2. If the file is a UBL or CII invoice, the extension opens a new tab with the invoice view. The original tab stays open.
+3. The view states where the invoice came from (local file or website). For invoices from websites, check the sender and bank details before you pay.
+4. Use **XML herunterladen** to save the original XML.
+
+**Local files:** Chrome only lets extensions read `file://` pages if you allow it. Open `chrome://extensions`, click **Details** on XRechnung Viewer and switch on **Allow access to file URLs** ("Zugriff auf Datei-URLs zulassen").
+
+Files that are not invoices, or are not well-formed XML, are left untouched.
+
+## Privacy
+
+- The invoice is processed only inside your browser. The extension sends no data to any server and loads no external resources. The content security policy of the extension pages blocks all external sources.
+- To pass the invoice to the viewer tab, the extension keeps it in `chrome.storage.session`. This storage lives in memory only and is never written to disk. The viewer's address contains only a random ID, so invoice data does not end up in the browser history.
+- The stored invoice is removed when you close the viewer tab. Chrome also clears this storage when the browser restarts or the extension is reloaded or updated.
+- The extension has no accounts, no analytics and no tracking.
+
+## Permissions
+
+| Permission                                                        | Why it is needed                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                                                         | Keeps the open invoice in `chrome.storage.session` (memory only) until the viewer tab is closed.                                                                                                                                             |
+| Host access `file://*/*.xml`, `http://*/*.xml`, `https://*/*.xml` | The content script runs only on pages whose path ends in `.xml` (also `.XML`). It checks whether the document is an e-invoice and, if so, hands the XML to the viewer. The `file://` pattern additionally needs "Allow access to file URLs". |
+
+The extension does not request access to other pages and exposes no files to websites.
+
+## Development
+
+Requirements: Node.js (version in `.nvmrc`) and npm. The extension itself has no build step and no runtime dependencies; npm is only used for development tools.
+
+```sh
+npm ci                # install dev dependencies from the lockfile
+npm run lint          # ESLint
+npm run format:check  # Prettier check (npm run format fixes formatting)
+npm test              # parser tests with node:test, no browser needed
+```
+
+The same checks run in GitHub Actions for every pull request against `main`.
+
+Tests load the classic browser scripts into a `node:vm` context and use `@xmldom/xmldom` as `DOMParser`. Test invoices are invented sample data, never real invoices.
+
+## Project structure
+
+```text
+manifest.json              Extension manifest (Manifest V3)
+background.js              Service worker: stores the invoice in session storage, opens the viewer tab
+content.js                 Content script: detects e-invoices on .xml pages
+js/xrechnung-parser.js     Reads UBL invoices and credit notes into a plain object
+js/xrechnung-formatter.js  Formats amounts, dates, units and codes for display
+js/xrechnung-renderer.js   Builds the invoice view from DOM nodes (text only, no HTML injection)
+viewer/                    Viewer page that shows the invoice
+popup/                     Popup of the toolbar icon
+images/                    Icons and logo
+tests/                     Parser tests and fictitious sample invoices
+```
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Never attach real invoices to issues, pull requests or tests.
+
+## License
+
+No license has been chosen yet, and this repository does not contain a license file.
