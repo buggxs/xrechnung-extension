@@ -28,7 +28,7 @@ body:
     attributes:
       label: Extension version
       description: See chrome://extensions
-      placeholder: e.g. 1.1.0
+      placeholder: e.g. 1.2.0
     validations:
       required: true
   - type: dropdown
