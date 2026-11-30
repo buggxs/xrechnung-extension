@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XRechnung Viewer icon, inverse variant for blue backgrounds (promo tile, marquee).
+  Same geometry as icon.svg: white sheet, blue content.
+  Colors: token surface #ffffff, token border #e5e7eb, token primary #2563eb.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>XRechnung Viewer</title>
+  <path d="M34 16 H82 L102 36 V104 A8 8 0 0 1 94 112 H34 A8 8 0 0 1 26 104 V24 A8 8 0 0 1 34 16 Z" fill="#ffffff"/>
+  <path d="M82 16 V30 A6 6 0 0 0 88 36 H102 Z" fill="#e5e7eb"/>
+  <g fill="none" stroke="#2563eb" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="47,32 38,43 47,54" stroke-width="7"/>
+    <line x1="60" y1="31" x2="54" y2="55" stroke-width="6"/>
+    <polyline points="67,32 76,43 67,54" stroke-width="7"/>
+    <line x1="38" y1="68" x2="90" y2="68" stroke-width="6" stroke-opacity="0.75"/>
+    <line x1="38" y1="79" x2="72" y2="79" stroke-width="6" stroke-opacity="0.75"/>
+    <line x1="62" y1="88" x2="90" y2="88" stroke-width="3"/>
+    <line x1="68" y1="97" x2="90" y2="97" stroke-width="8"/>
+  </g>
+</svg>
