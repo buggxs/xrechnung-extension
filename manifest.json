@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "XRechnung Viewer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zeigt E-Rechnungen im XRechnung-Format (UBL) lesbar im Browser an. Lokal verarbeitet, ohne Upload. Open Source.",
   "permissions": ["storage"],
   "host_permissions": ["file://*/*.xml", "http://*/*.xml", "https://*/*.xml"],

@@ -184,18 +184,20 @@ input:checked + .slider:before {
   transform: translateX(20px);
 }
 
-.update-notice {
-  background: #fef3c7;
+/* Neutral notice (design guide 5.2): panel surface, border, regular text color. */
+.file-access-notice {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 12px 16px;
   margin-top: 16px;
 }
 
-.update-notice p {
-  font-size: 12px;
+.file-access-notice p {
+  font-size: 13px;
   line-height: 1.4;
-  color: #78350f;
-  margin: 6px 0;
+  color: #18181b;
+  margin: 0;
 }
 
 .footer {
