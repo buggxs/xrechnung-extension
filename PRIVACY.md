@@ -6,7 +6,7 @@ Stand: 30. November 2026
 
 ## Verantwortlicher
 
-buggxs, Entwickler von XRechnung Viewer
+buggxs, Entwickler von XRechnung Viewer\
 E-Mail: dev@buggxs.com
 
 ## Kurzfassung
@@ -17,13 +17,13 @@ XRechnung Viewer verarbeitet Ihre Rechnungen ausschließlich lokal in Ihrem Brow
 
 Wenn Sie in Chrome eine Seite öffnen, deren Adresse auf „.xml“ endet, prüft die Erweiterung, ob es sich um eine E-Rechnung handelt. Ist das der Fall, liest sie den Inhalt der Rechnung, um ihn anzuzeigen. Eine Rechnung kann personenbezogene Daten und Finanzdaten enthalten, zum Beispiel Namen, Anschriften, Kontaktdaten, Steuernummern, Beträge und Bankverbindungen. Andere Seiten und andere XML-Dateien werden nicht ausgewertet.
 
-Zur Anzeige der Herkunft verwendet die Erweiterung die Adresse der geöffneten Datei (lokale Datei oder Name der Website). Diese Angabe wird nur angezeigt und nicht gespeichert.
+Zur Anzeige der Herkunft verwendet die Erweiterung die Adresse der geöffneten Datei (lokale Datei oder Name der Website). Diese Angabe wird zusammen mit der Rechnung im flüchtigen Sitzungsspeicher abgelegt, nur angezeigt und mit der Rechnung gelöscht.
 
 ## Wie und wo die Daten verarbeitet werden
 
 - Die Verarbeitung findet ausschließlich auf Ihrem Gerät in Ihrem Browser statt.
 - Damit die Rechnungsansicht die Rechnung lesen kann, legt die Erweiterung die Rechnung vorübergehend im Sitzungsspeicher der Erweiterung ab (chrome.storage.session). Dieser Speicher liegt nur im Arbeitsspeicher und wird nicht auf die Festplatte geschrieben.
-- Die Rechnung wird gelöscht, sobald Sie den Tab mit der Rechnungsansicht schließen. Chrome löscht den Speicher außerdem beim Neustart des Browsers sowie beim Neuladen oder Aktualisieren der Erweiterung.
+- Die Rechnung wird gelöscht, wenn Sie den Tab mit der geladenen Rechnungsansicht schließen. Wird der Tab geschlossen, bevor die Ansicht fertig geladen ist, bleibt sie bis zum Neustart des Browsers im flüchtigen Speicher. Chrome löscht diesen Speicher beim Neustart des Browsers sowie beim Neuladen oder Aktualisieren der Erweiterung.
 - Die Adresse der Rechnungsansicht enthält nur eine zufällige Kennung. Rechnungsdaten gelangen dadurch nicht in Ihren Browserverlauf.
 - Wenn Sie „XML herunterladen“ wählen, speichert Ihr Browser die Original-Datei an einem Ort, den Sie bestimmen. Darauf hat die Erweiterung danach keinen Zugriff.
 
@@ -62,7 +62,7 @@ Effective: 30 November 2026
 
 ## Controller
 
-buggxs, developer of XRechnung Viewer
+buggxs, developer of XRechnung Viewer\
 Email: dev@buggxs.com
 
 ## Summary
@@ -73,13 +73,13 @@ XRechnung Viewer processes your invoices only locally in your browser. The exten
 
 When you open a page in Chrome whose address ends in ".xml", the extension checks whether it is an e-invoice. If so, it reads the content of the invoice in order to display it. An invoice may contain personal and financial data, for example names, addresses, contact details, tax numbers, amounts and bank details. Other pages and other XML files are not evaluated.
 
-To show where the invoice came from, the extension uses the address of the opened file (local file or name of the website). This information is only displayed, not stored.
+To show where the invoice came from, the extension uses the address of the opened file (local file or name of the website). This information is kept together with the invoice in temporary session storage, only displayed, and deleted with the invoice.
 
 ## How and where data is processed
 
 - Processing takes place only on your device, inside your browser.
 - So that the invoice view can read the invoice, the extension temporarily keeps it in the extension's session storage (chrome.storage.session). This storage lives in memory only and is never written to disk.
-- The invoice is deleted as soon as you close the invoice view tab. Chrome also clears this storage when the browser restarts and when the extension is reloaded or updated.
+- The invoice is deleted when you close the tab with the loaded invoice view. If the tab is closed before the view has finished loading, the invoice stays in temporary memory until the browser restarts. Chrome clears this storage when the browser restarts and when the extension is reloaded or updated.
 - The address of the invoice view contains only a random ID. Invoice data therefore does not end up in your browser history.
 - If you choose "XML herunterladen" (download XML), your browser saves the original file to a location you choose. The extension has no access to it afterwards.
 
