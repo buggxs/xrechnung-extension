@@ -209,9 +209,5 @@ input:checked + .slider:before {
 
 .footer a {
   color: #64748b;
-  text-decoration: none;
-}
-
-.footer a:hover {
   text-decoration: underline;
 }
