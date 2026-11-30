@@ -8,7 +8,7 @@ A Chrome extension that shows XRechnung e-invoices in UBL format as a readable i
 
 **Installation:** im Chrome Web Store verfügbar (nach „XRechnung Viewer“ suchen). Für lokale Dateien muss unter `chrome://extensions` → XRechnung Viewer → Details die Option „Zugriff auf Datei-URLs zulassen“ eingeschaltet sein.
 
-**Datenschutz:** Die Rechnung wird nur in Ihrem Browser verarbeitet. Die Erweiterung sendet keine Daten an Server und lädt nichts aus dem Internet nach. Die Rechnung liegt nur so lange im flüchtigen Zwischenspeicher der Erweiterung, bis der Ansichts-Tab geschlossen wird, spätestens bis zum Neustart des Browsers.
+**Datenschutz:** Die Rechnung wird nur in Ihrem Browser verarbeitet. Die Erweiterung sendet keine Daten an Server und lädt nichts aus dem Internet nach. Die Rechnung liegt nur so lange im flüchtigen Zwischenspeicher der Erweiterung, bis der Ansichts-Tab geschlossen wird, spätestens bis zum Neustart des Browsers. Details: [Datenschutzerklärung](PRIVACY.md).
 
 **Unterstützt:** XRechnung im UBL-Format (Rechnung und Gutschrift). **Nicht unterstützt:** das CII-Format und ZUGFeRD-/Factur-X-PDFs.
 
@@ -67,6 +67,8 @@ Files that are not invoices, or are not well-formed XML, are left untouched.
 - To pass the invoice to the viewer tab, the extension keeps it in `chrome.storage.session`. This storage lives in memory only and is never written to disk. The viewer's address contains only a random ID, so invoice data does not end up in the browser history.
 - The stored invoice is removed when you close the viewer tab. Chrome also clears this storage when the browser restarts or the extension is reloaded or updated.
 - The extension has no accounts, no analytics and no tracking.
+
+Details: [Privacy Policy](PRIVACY.md#privacy-policy-for-the-chrome-extension-xrechnung-viewer) (German and English).
 
 ## Permissions
 
