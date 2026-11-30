@@ -12,6 +12,8 @@ A Chrome extension that shows XRechnung e-invoices in UBL format as a readable i
 
 **Unterstützt:** XRechnung im UBL-Format (Rechnung und Gutschrift). **Nicht unterstützt:** das CII-Format und ZUGFeRD-/Factur-X-PDFs.
 
+**Lizenz:** Der Code steht unter der [MIT-Lizenz](LICENSE); Name und Logo sind davon ausgenommen.
+
 ## What it supports
 
 | Format                                 | Status                                                                   |
@@ -111,4 +113,6 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 
-No license has been chosen yet, and this repository does not contain a license file.
+The code is released under the [MIT License](LICENSE).
+
+The name "XRechnung Viewer" and the logo and icons are not covered by the license. If you publish a fork, please use your own name and your own icon so that users do not confuse it with this extension.

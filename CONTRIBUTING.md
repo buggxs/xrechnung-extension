@@ -56,6 +56,10 @@ If you change the extension's behavior, also load it unpacked in Chrome (see the
 - Do not add network requests, external resources or new permissions without discussing them in an issue first.
 - Tests cover business logic such as the parser: one success case plus one or two relevant edge cases per function.
 
+## License of contributions
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE) of this project.
+
 ## Reporting security issues
 
-Please do not report security vulnerabilities in public issues. Use GitHub's private vulnerability reporting for this repository ("Report a vulnerability" in the **Security** tab). It will be enabled once the repository is public.
+Please do not report security vulnerabilities in public issues. Use GitHub's private vulnerability reporting for this repository ("Report a vulnerability" in the **Security** tab), as described in [SECURITY.md](SECURITY.md).

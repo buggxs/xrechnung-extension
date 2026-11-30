@@ -1,0 +1,66 @@
+name: Bug report
+description: Something is shown wrongly, missing, or the extension does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach real invoices.** Invoices contain names, addresses and bank details.
+        If the bug depends on the invoice content, reduce it to an invented minimal example with fictitious companies and account numbers.
+        Security problems belong in a private report, not in an issue (see the Security tab).
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: chrome-version
+    attributes:
+      label: Chrome version
+      description: See chrome://version
+      placeholder: e.g. 131.0.6778.86
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: See chrome://extensions
+      placeholder: e.g. 1.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: syntax
+    attributes:
+      label: Invoice syntax
+      options:
+        - UBL Invoice
+        - UBL Credit Note
+        - UN/CEFACT CII
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where was the invoice opened from?
+      options:
+        - Local file (file://)
+        - Website (http/https)
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Invented minimal example (optional)
+      description: Only fictitious data. Never paste a real invoice or parts of it.
+      render: xml
+  - type: checkboxes
+    id: no-real-data
+    attributes:
+      label: Data protection
+      options:
+        - label: This issue contains no real invoice data.
+          required: true
