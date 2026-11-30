@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement or a new feature.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach real invoices.** Invoices contain names, addresses and bank details.
+        If an example helps, use an invented minimal example with fictitious companies and account numbers.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which problem should be solved?
+      description: Describe the situation and who is affected, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How could the extension help? Alternatives you considered are welcome.
+  - type: checkboxes
+    id: no-real-data
+    attributes:
+      label: Data protection
+      options:
+        - label: This issue contains no real invoice data.
+          required: true
