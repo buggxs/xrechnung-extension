@@ -90,6 +90,10 @@ npm test              # parser tests with node:test, no browser needed
 
 The same checks run in GitHub Actions for every pull request against `main`.
 
+### Store images
+
+`npm run store:images` renders the screenshots and promo tiles for the Chrome Web Store from the real viewer and popup with headless Chrome. See [store/README.md](store/README.md), which also lists the folders to leave out when packaging the extension.
+
 ### Icons
 
 The SVG files in `images/` are the source of the icons: `icon.svg` for 32, 48 and 128 px, the simplified `icon-16.svg` for 16 px, `icon-inverse.svg` for blue backgrounds and `logo.svg` (icon and word mark) for documents. Chrome needs PNG files in the manifest. After changing an SVG, render the PNGs again with headless Chrome:
@@ -115,6 +119,7 @@ viewer/                    Viewer page that shows the invoice
 popup/                     Popup of the toolbar icon
 images/                    Icon sources (SVG) and the PNG icons rendered from them
 scripts/render-icons.sh    Renders the PNG icons from the SVG sources with headless Chrome
+store/                     Generator, sample data and images for the Chrome Web Store listing (not part of the package)
 tests/                     Parser tests and fictitious sample invoices
 ```
 
