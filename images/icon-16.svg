@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XRechnung Viewer icon, simplified variant for 16 px (toolbar, favicon).
+  Grid 16 x 16, edges on whole pixels. Brackets are omitted (unreadable at 16 px);
+  sheet, two lines and the bold right-aligned total remain.
+  Colors: token primary #2563eb, token primary-hover #1d4ed8, token on-primary #ffffff.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>XRechnung Viewer</title>
+  <path d="M4 1 H10 L13 4 V14 A1 1 0 0 1 12 15 H4 A1 1 0 0 1 3 14 V2 A1 1 0 0 1 4 1 Z" fill="#2563eb" shape-rendering="geometricPrecision"/>
+  <path d="M10 1 V4 H13 Z" fill="#1d4ed8" shape-rendering="geometricPrecision"/>
+  <rect x="5" y="6" width="6" height="1" fill="#ffffff" fill-opacity="0.8"/>
+  <rect x="5" y="8" width="4" height="1" fill="#ffffff" fill-opacity="0.8"/>
+  <rect x="7" y="11" width="4" height="2" fill="#ffffff"/>
+</svg>
