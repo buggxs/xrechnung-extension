@@ -1,27 +1,27 @@
 # XRechnung Viewer
 
-A Chrome extension that shows XRechnung e-invoices in UBL format as a readable invoice, locally in your browser.
+A Chrome extension that shows XRechnung e-invoices in UBL and CII format as a readable invoice, locally in your browser.
 
 ## Kurz auf Deutsch
 
-**Zweck:** XRechnung Viewer zeigt E-Rechnungen im XRechnung-Format (UBL) als lesbare Rechnung an. Öffnen Sie eine XML-Rechnung in Chrome, und die Erweiterung öffnet automatisch einen neuen Tab mit der Rechnungsansicht.
+**Zweck:** XRechnung Viewer zeigt E-Rechnungen im XRechnung-Format (UBL und CII) als lesbare Rechnung an. Öffnen Sie eine XML-Rechnung in Chrome, und die Erweiterung öffnet automatisch einen neuen Tab mit der Rechnungsansicht.
 
 **Installation:** im Chrome Web Store verfügbar (nach „XRechnung Viewer“ suchen). Für lokale Dateien muss unter `chrome://extensions` → XRechnung Viewer → Details die Option „Zugriff auf Datei-URLs zulassen“ eingeschaltet sein.
 
 **Datenschutz:** Die Rechnung wird nur in Ihrem Browser verarbeitet. Die Erweiterung sendet keine Daten an Server und lädt nichts aus dem Internet nach. Die Rechnung liegt nur so lange im flüchtigen Zwischenspeicher der Erweiterung, bis der Ansichts-Tab geschlossen wird, spätestens bis zum Neustart des Browsers. Details: [Datenschutzerklärung](PRIVACY.md).
 
-**Unterstützt:** XRechnung im UBL-Format (Rechnung und Gutschrift). **Nicht unterstützt:** das CII-Format und ZUGFeRD-/Factur-X-PDFs.
+**Unterstützt:** XRechnung im UBL- und im CII-Format (Rechnung und Gutschrift), auch die XML-Datei aus einer ZUGFeRD-/Factur-X-Rechnung. **Nicht unterstützt:** ZUGFeRD-/Factur-X-PDFs selbst.
 
 **Lizenz:** Der Code steht unter der [MIT-Lizenz](LICENSE); Name und Logo sind davon ausgenommen.
 
 ## What it supports
 
-| Format                                 | Status                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| UBL Invoice (`Invoice-2`)              | Supported                                                                |
-| UBL Credit Note (`CreditNote-2`)       | Supported                                                                |
-| UN/CEFACT CII (`CrossIndustryInvoice`) | Not supported. The viewer opens and explains that only UBL can be shown. |
-| ZUGFeRD / Factur-X PDF                 | Not supported. PDF files are not processed.                              |
+| Format                                 | Status                                                      |
+| -------------------------------------- | ----------------------------------------------------------- |
+| UBL Invoice (`Invoice-2`)              | Supported                                                   |
+| UBL Credit Note (`CreditNote-2`)       | Supported                                                   |
+| UN/CEFACT CII (`CrossIndustryInvoice`) | Supported, including the XML of ZUGFeRD / Factur-X invoices |
+| ZUGFeRD / Factur-X PDF                 | Not supported. PDF files are not processed.                 |
 
 The viewer shows the values exactly as they are written in the invoice. It does not calculate totals or taxes itself. It displays:
 
@@ -116,6 +116,7 @@ _locales/                  Extension name and short description in German and En
 background.js              Service worker: stores the invoice in session storage, opens the viewer tab
 content.js                 Content script: detects e-invoices on .xml pages
 js/xrechnung-parser.js     Reads UBL invoices and credit notes into a plain object
+js/xrechnung-cii-parser.js Reads CII invoices into the same object
 js/xrechnung-formatter.js  Formats amounts, dates, units and codes for display
 js/xrechnung-renderer.js   Builds the invoice view from DOM nodes (text only, no HTML injection)
 viewer/                    Viewer page that shows the invoice
