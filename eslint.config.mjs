@@ -22,6 +22,22 @@ export default [
     },
   },
   {
+    // The viewer loads the CII parser after the UBL parser; parse() hands CII invoices to it at runtime.
+    files: ['js/xrechnung-parser.js'],
+    languageOptions: {
+      globals: { XRechnungCiiParser: 'readonly' },
+    },
+  },
+  {
+    files: ['js/xrechnung-cii-parser.js'],
+    languageOptions: {
+      globals: {
+        XmlPathReader: 'readonly',
+        UnsupportedInvoiceError: 'readonly',
+      },
+    },
+  },
+  {
     files: ['viewer/viewer.js'],
     languageOptions: {
       globals: {

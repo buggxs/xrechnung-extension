@@ -4,14 +4,14 @@ import { test } from 'node:test';
 import { DOMParser } from '@xmldom/xmldom';
 import { loadScripts } from './load-script.mjs';
 
-const { XRechnungParser, UnsupportedInvoiceError } = loadScripts(
-  ['js/xrechnung-parser.js'],
-  ['XRechnungParser', 'UnsupportedInvoiceError'],
+const { XRechnungParser } = loadScripts(
+  ['js/xrechnung-parser.js', 'js/xrechnung-cii-parser.js'],
+  ['XRechnungParser'],
   { DOMParser },
 );
 
 // Expected values are read from the XML text of each KoSIT file (BG-22 and BG-23), not from the parser.
-const UBL_FIXTURES = [
+const FIXTURES = [
   {
     file: '01.01a-INVOICE_ubl.xml',
     totals: { net: '314.86', tax: '22.04', gross: '336.9', payable: '336.9' },
@@ -82,11 +82,24 @@ const UBL_FIXTURES = [
       { category: 'E', rate: '0', base: '-1500.00', amount: '0' },
     ],
   },
-];
-
-const CII_FIXTURES = [
-  '01.01a-INVOICE_uncefact.xml',
-  '02.01a-INVOICE_uncefact.xml',
+  {
+    file: '01.01a-INVOICE_uncefact.xml',
+    totals: { net: '314.86', tax: '22.04', gross: '336.9', payable: '336.9' },
+    taxDetails: [{ category: 'S', rate: '7', base: '314.86', amount: '22.04' }],
+  },
+  {
+    file: '02.01a-INVOICE_uncefact.xml',
+    totals: {
+      net: '10781.25',
+      tax: '2048.44',
+      gross: '12829.69',
+      payable: '12829.69',
+    },
+    taxDetails: [
+      { category: 'S', rate: '19', base: '10781.25', amount: '2048.44' },
+      { category: 'E', rate: '0', base: '0', amount: '0' },
+    ],
+  },
 ];
 
 function readFixture(file) {
@@ -119,7 +132,7 @@ function pickTaxDetails(taxDetails) {
   }));
 }
 
-for (const fixture of UBL_FIXTURES) {
+for (const fixture of FIXTURES) {
   test(`KoSIT ${fixture.file}: totals and tax breakdown match the XML`, () => {
     const invoice = parseFixture(fixture.file);
 
@@ -137,16 +150,3 @@ test('KoSIT UBL credit note is recognized as a credit note', () => {
   assert.equal(invoice.header.isCreditNote, true);
   assert.equal(invoice.header.typeCode, '381');
 });
-
-for (const file of CII_FIXTURES) {
-  test(`KoSIT ${file}: CII is rejected with an explanation`, () => {
-    assert.throws(
-      () => parseFixture(file),
-      (error) => {
-        assert.ok(error instanceof UnsupportedInvoiceError);
-        assert.match(error.message, /CII-Format/);
-        return true;
-      },
-    );
-  });
-}

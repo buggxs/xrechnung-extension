@@ -1,13 +1,19 @@
-/* exported XRechnungParser */
+/* exported XRechnungParser, XmlPathReader */
 /** @type {string} */
 const CAC_NAMESPACE =
   'urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2';
 /** @type {string} */
-const CBC_NAMESPACE =
-  'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2';
-/** @type {string} */
 const CII_NAMESPACE =
   'urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100';
+/** @type {Object<string, string>} */
+const NAMESPACES = {
+  cac: CAC_NAMESPACE,
+  cbc: 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2',
+  rsm: CII_NAMESPACE,
+  ram: 'urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100',
+  udt: 'urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100',
+  qdt: 'urn:un:unece:uncefact:data:standard:QualifiedDataType:100',
+};
 /** @type {string[]} */
 const UBL_NAMESPACES = [
   'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2',
@@ -19,10 +25,52 @@ const LINE_ELEMENTS = ['InvoiceLine', 'CreditNoteLine', 'SubInvoiceLine'];
 class UnsupportedInvoiceError extends Error {}
 
 /**
- * Reads UBL invoices. Only follows direct child paths, so nested or extension
- * elements with the same name can never replace a value. Never calculates amounts.
+ * Reads values along paths of direct children ("cac:Party/cbc:Name"), so nested or
+ * extension elements with the same name can never replace a value.
  */
-class XRechnungParser {
+class XmlPathReader {
+  children(parent, path) {
+    return path
+      .split('/')
+      .reduce(
+        (elements, step) =>
+          elements.flatMap((element) => this.directChildren(element, step)),
+        parent ? [parent] : [],
+      );
+  }
+
+  directChildren(element, step) {
+    /** @type {string[]} */
+    const [prefix, localName] = step.split(':');
+    /** @type {string} */
+    const namespace = NAMESPACES[prefix];
+
+    return Array.from(element.children).filter(
+      (child) =>
+        child.namespaceURI === namespace && child.localName === localName,
+    );
+  }
+
+  child(parent, path) {
+    return this.children(parent, path)[0];
+  }
+
+  text(parent, path) {
+    return this.child(parent, path)?.textContent.trim() ?? '';
+  }
+
+  texts(parent, path) {
+    return this.children(parent, path)
+      .map((element) => element.textContent.trim())
+      .filter(Boolean);
+  }
+}
+
+/**
+ * Reads UBL invoices and hands CII invoices to XRechnungCiiParser. Both return the
+ * same model. Never calculates amounts.
+ */
+class XRechnungParser extends XmlPathReader {
   parse(xmlString) {
     /** @type {Document} */
     const xmlDocument = new DOMParser().parseFromString(
@@ -30,8 +78,12 @@ class XRechnungParser {
       'application/xml',
     );
     this.assertSupported(xmlDocument);
+    /** @type {Element} */
+    const root = xmlDocument.documentElement;
 
-    return this.parseInvoice(xmlDocument.documentElement);
+    return root.namespaceURI === CII_NAMESPACE
+      ? new XRechnungCiiParser().parseInvoice(root)
+      : this.parseInvoice(root);
   }
 
   assertSupported(xmlDocument) {
@@ -40,15 +92,9 @@ class XRechnungParser {
     }
     /** @type {string|null} */
     const namespace = xmlDocument.documentElement.namespaceURI;
-    if (namespace === CII_NAMESPACE) {
+    if (namespace !== CII_NAMESPACE && !UBL_NAMESPACES.includes(namespace)) {
       throw new UnsupportedInvoiceError(
-        'Diese Rechnung liegt im CII-Format vor. Dieser Viewer kann nur das UBL-Format anzeigen. ' +
-          'Bitte einen anderen Viewer verwenden, zum Beispiel www.elster.de/eportal/e-rechnung.',
-      );
-    }
-    if (!UBL_NAMESPACES.includes(namespace)) {
-      throw new UnsupportedInvoiceError(
-        'Die Datei ist keine XRechnung im UBL-Format.',
+        'Die Datei ist keine XRechnung im UBL- oder CII-Format.',
       );
     }
   }
@@ -320,41 +366,5 @@ class XRechnungParser {
         description: this.text(reference, 'cbc:DocumentDescription'),
       }),
     );
-  }
-
-  children(parent, path) {
-    return path
-      .split('/')
-      .reduce(
-        (elements, step) =>
-          elements.flatMap((element) => this.directChildren(element, step)),
-        parent ? [parent] : [],
-      );
-  }
-
-  directChildren(element, step) {
-    /** @type {string[]} */
-    const [prefix, localName] = step.split(':');
-    /** @type {string} */
-    const namespace = prefix === 'cac' ? CAC_NAMESPACE : CBC_NAMESPACE;
-
-    return Array.from(element.children).filter(
-      (child) =>
-        child.namespaceURI === namespace && child.localName === localName,
-    );
-  }
-
-  child(parent, path) {
-    return this.children(parent, path)[0];
-  }
-
-  text(parent, path) {
-    return this.child(parent, path)?.textContent.trim() ?? '';
-  }
-
-  texts(parent, path) {
-    return this.children(parent, path)
-      .map((element) => element.textContent.trim())
-      .filter(Boolean);
   }
 }

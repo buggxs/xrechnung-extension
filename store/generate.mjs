@@ -31,7 +31,7 @@ const VIEWER_SHOTS = [
   {
     file: 'screenshot-1-rechnung.png',
     title: 'Rechnung lesbar statt XML-Code',
-    subtitle: 'XRechnung im UBL-Format, Rechnung und Gutschrift',
+    subtitle: 'XRechnung in UBL und CII, Rechnung und Gutschrift',
     fixture: 'invoice.xml',
     source: LOCAL_SOURCE,
   },
