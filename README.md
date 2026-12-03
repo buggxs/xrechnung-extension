@@ -112,6 +112,7 @@ Tests load the classic browser scripts into a `node:vm` context and use `@xmldom
 
 ```text
 manifest.json              Extension manifest (Manifest V3)
+_locales/                  Extension name and short description in German and English
 background.js              Service worker: stores the invoice in session storage, opens the viewer tab
 content.js                 Content script: detects e-invoices on .xml pages
 js/xrechnung-parser.js     Reads UBL invoices and credit notes into a plain object

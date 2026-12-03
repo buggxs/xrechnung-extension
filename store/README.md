@@ -43,3 +43,5 @@ The store package contains only the extension files. Leave these folders out of 
 - `.github/`
 
 Development files in the root (`package.json`, `package-lock.json`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.nvmrc`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`) are not needed in the package either.
+
+Keep `_locales/` in the package: the manifest takes the extension name and short description from there.
