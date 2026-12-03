@@ -5,7 +5,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import { loadScripts } from './load-script.mjs';
 
 const { XRechnungParser, UnsupportedInvoiceError } = loadScripts(
-  ['js/xrechnung-parser.js'],
+  ['js/xrechnung-parser.js', 'js/xrechnung-cii-parser.js'],
   ['XRechnungParser', 'UnsupportedInvoiceError'],
   { DOMParser },
 );
@@ -62,15 +62,14 @@ test('returns empty values instead of failing when optional data is missing', ()
   assert.equal(invoice.delivery, null);
 });
 
-test('rejects a CII invoice with an explanation instead of showing wrong data', () => {
-  const ciiXml =
-    '<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>';
+test('rejects XML that is neither a UBL nor a CII invoice with an explanation', () => {
+  const xml = '<order xmlns="urn:example:order"/>';
 
   assert.throws(
-    () => parse(ciiXml),
+    () => parse(xml),
     (error) => {
       assert.ok(error instanceof UnsupportedInvoiceError);
-      assert.match(error.message, /CII-Format/);
+      assert.match(error.message, /keine XRechnung im UBL- oder CII-Format/);
       return true;
     },
   );
