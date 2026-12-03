@@ -1,0 +1,2 @@
+# Third-party fixtures stay byte-identical to their source, without line ending conversion.
+tests/fixtures/kosit/** -text

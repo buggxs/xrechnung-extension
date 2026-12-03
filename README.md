@@ -106,7 +106,7 @@ scripts/render-icons.sh   # writes images/icon-16.png, icon-32.png, icon-48.png,
 
 The script expects Google Chrome at its default macOS path; set `CHROME=/path/to/chrome` to use another binary.
 
-Tests load the classic browser scripts into a `node:vm` context and use `@xmldom/xmldom` as `DOMParser`. Test invoices are invented sample data, never real invoices.
+Tests load the classic browser scripts into a `node:vm` context and use `@xmldom/xmldom` as `DOMParser`. Test invoices are invented sample data, never real invoices. In addition, `tests/fixtures/kosit/` contains unchanged official sample invoices from KoSIT under the Apache License 2.0; `SOURCES.md` in that folder lists their origin. The MIT License of the extension does not apply to these files.
 
 ## Project structure
 
@@ -123,7 +123,7 @@ popup/                     Popup of the toolbar icon
 images/                    Icon sources (SVG) and the PNG icons rendered from them
 scripts/render-icons.sh    Renders the PNG icons from the SVG sources with headless Chrome
 store/                     Generator, sample data and images for the Chrome Web Store listing (not part of the package)
-tests/                     Parser tests and fictitious sample invoices
+tests/                     Parser tests, fictitious sample invoices and official KoSIT samples (Apache-2.0)
 ```
 
 ## Contributing
