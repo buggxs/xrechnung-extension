@@ -58,7 +58,7 @@ const PAYMENT_MEANS = new Map(
     10: 'Barzahlung',
     20: 'Scheck',
     30: 'Überweisung',
-    31: 'Banküberweisung (Lastschrifttransfer)',
+    31: 'Überweisung',
     42: 'Zahlung auf Bankkonto',
     48: 'Kartenzahlung',
     49: 'Lastschrift',
