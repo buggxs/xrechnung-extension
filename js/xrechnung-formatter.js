@@ -52,6 +52,40 @@ const VAT_CATEGORIES = new Map(
   }),
 );
 /** @type {Map<string, string>} */
+const PAYMENT_MEANS = new Map(
+  Object.entries({
+    1: 'Nicht festgelegt',
+    10: 'Barzahlung',
+    20: 'Scheck',
+    30: 'Überweisung',
+    31: 'Banküberweisung (Lastschrifttransfer)',
+    42: 'Zahlung auf Bankkonto',
+    48: 'Kartenzahlung',
+    49: 'Lastschrift',
+    54: 'Kreditkarte',
+    55: 'Debitkarte',
+    57: 'Dauerauftrag',
+    58: 'SEPA-Überweisung',
+    59: 'SEPA-Lastschrift',
+    68: 'Online-Bezahldienst',
+    97: 'Verrechnung zwischen Partnern',
+    ZZZ: 'Individuell vereinbart',
+  }),
+);
+/** @type {Map<string, string>} */
+const EXEMPTION_REASONS = new Map(
+  Object.entries({
+    'VATEX-EU-AE': 'Steuerschuldnerschaft des Leistungsempfängers',
+    'VATEX-EU-IC': 'Innergemeinschaftliche Lieferung',
+    'VATEX-EU-G': 'Ausfuhr',
+    'VATEX-EU-O': 'Nicht steuerbar',
+  }),
+);
+// Codes like VATEX-EU-132-1A name an article of the VAT directive, its paragraph and point.
+/** @type {RegExp} */
+const VAT_DIRECTIVE_EXEMPTION_PATTERN =
+  /^VATEX-EU-(132|143|148|151)(?:-(\d*)([A-Z]*))?$/;
+/** @type {Map<string, string>} */
 const DOCUMENT_TITLES = new Map(
   Object.entries({
     326: 'Teilrechnung',
@@ -126,6 +160,45 @@ class XRechnungFormatter {
     return [
       rate && `${this.number(rate)} %`,
       categoryName && `(${categoryName})`,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  paymentMeans(code, text) {
+    /** @type {string} */
+    const name = PAYMENT_MEANS.get(code) ?? (code ? `Code ${code}` : '');
+    /** @type {boolean} */
+    const isTextRedundant = !text || text.toLowerCase() === name.toLowerCase();
+    if (!name || isTextRedundant) return name || text;
+
+    return `${name} (${text})`;
+  }
+
+  exemptionReason(text, code) {
+    if (text || !code) return text;
+    /** @type {string} */
+    const normalizedCode = code.toUpperCase();
+    /** @type {string|undefined} */
+    const name =
+      EXEMPTION_REASONS.get(normalizedCode) ??
+      this.vatDirectiveExemption(normalizedCode);
+
+    return name ? `${name} (${code})` : code;
+  }
+
+  vatDirectiveExemption(code) {
+    /** @type {RegExpMatchArray|null} */
+    const match = code.match(VAT_DIRECTIVE_EXEMPTION_PATTERN);
+    if (!match) return undefined;
+    /** @type {string[]} */
+    const [, article, paragraph, point] = match;
+
+    return [
+      `Steuerbefreiung nach Art. ${article}`,
+      paragraph && `Abs. ${paragraph}`,
+      point && `Buchst. ${point.toLowerCase()}`,
+      'MwStSystRL',
     ]
       .filter(Boolean)
       .join(' ');

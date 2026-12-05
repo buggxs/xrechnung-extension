@@ -67,6 +67,8 @@ class XRechnungRenderer {
       ...party.address.map((line) => this.element('p', '', [line])),
       this.detail('USt-IdNr.', party.vatId),
       this.detail('Steuernummer', party.taxNumber),
+      this.detail('Registernummer', party.registrationId),
+      this.detail('Rechtliche Angaben', party.legalInformation),
       this.detail('Kontakt', party.contact),
       this.detail('Telefon', party.phone),
       this.detail('E-Mail', party.email),
@@ -217,13 +219,23 @@ class XRechnungRenderer {
     );
   }
 
-  renderTaxDetail({ base, amount, rate, category, exemptionReason }) {
+  renderTaxDetail({
+    base,
+    amount,
+    rate,
+    category,
+    exemptionReason,
+    exemptionReasonCode,
+  }) {
     return this.element('div', 'tax-detail', [
       this.detail(
         this.format.vat(rate, category),
         `${this.format.amount(amount)} auf ${this.format.amount(base)}`,
       ),
-      this.detail('Befreiungsgrund', exemptionReason),
+      this.detail(
+        'Befreiungsgrund',
+        this.format.exemptionReason(exemptionReason, exemptionReasonCode),
+      ),
     ]);
   }
 
@@ -242,7 +254,10 @@ class XRechnungRenderer {
 
   renderPaymentMeans(means) {
     return this.element('div', 'payment-means', [
-      this.detail('Zahlungsart (Code)', means.code),
+      this.detail(
+        'Zahlungsart',
+        this.format.paymentMeans(means.code, means.text),
+      ),
       this.detail('IBAN / Konto', means.account, { iban: '' }),
       this.detail('Kontoinhaber', means.accountHolder),
       this.detail('BIC', means.bic),
