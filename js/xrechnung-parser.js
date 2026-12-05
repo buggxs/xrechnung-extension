@@ -106,7 +106,7 @@ class XRechnungParser extends XmlPathReader {
     return {
       currency,
       header: this.parseHeader(root),
-      seller: this.parseParty(
+      seller: this.parseSeller(
         this.child(root, 'cac:AccountingSupplierParty/cac:Party'),
       ),
       buyer: this.parseParty(
@@ -166,6 +166,19 @@ class XRechnungParser extends XmlPathReader {
       contact: this.text(party, 'cac:Contact/cbc:Name'),
       phone: this.text(party, 'cac:Contact/cbc:Telephone'),
       email: this.text(party, 'cac:Contact/cbc:ElectronicMail'),
+    };
+  }
+
+  parseSeller(party) {
+    if (!party) return null;
+
+    return {
+      ...this.parseParty(party),
+      registrationId: this.text(party, 'cac:PartyLegalEntity/cbc:CompanyID'),
+      legalInformation: this.text(
+        party,
+        'cac:PartyLegalEntity/cbc:CompanyLegalForm',
+      ),
     };
   }
 
@@ -296,6 +309,10 @@ class XRechnungParser extends XmlPathReader {
   parsePaymentMeans(means) {
     return {
       code: this.text(means, 'cbc:PaymentMeansCode'),
+      text:
+        this.child(means, 'cbc:PaymentMeansCode')
+          ?.getAttribute('name')
+          ?.trim() ?? '',
       reference: this.text(means, 'cbc:PaymentID'),
       account: this.text(means, 'cac:PayeeFinancialAccount/cbc:ID'),
       accountHolder: this.text(means, 'cac:PayeeFinancialAccount/cbc:Name'),
@@ -355,6 +372,10 @@ class XRechnungParser extends XmlPathReader {
       exemptionReason: this.text(
         subtotal,
         'cac:TaxCategory/cbc:TaxExemptionReason',
+      ),
+      exemptionReasonCode: this.text(
+        subtotal,
+        'cac:TaxCategory/cbc:TaxExemptionReasonCode',
       ),
     }));
   }

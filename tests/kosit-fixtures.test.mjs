@@ -150,3 +150,28 @@ test('KoSIT UBL credit note is recognized as a credit note', () => {
   assert.equal(invoice.header.isCreditNote, true);
   assert.equal(invoice.header.typeCode, '381');
 });
+
+for (const file of ['02.01a-INVOICE_ubl.xml', '02.01a-INVOICE_uncefact.xml']) {
+  test(`KoSIT ${file}: reads an exemption reason given only as code`, () => {
+    const exempt = parseFixture(file).totals.taxDetails[1];
+
+    assert.equal(exempt.exemptionReason, '');
+    assert.equal(exempt.exemptionReasonCode, 'VATEX-EU-132-1A');
+  });
+}
+
+for (const file of ['01.01a-INVOICE_ubl.xml', '01.01a-INVOICE_uncefact.xml']) {
+  test(`KoSIT ${file}: reads register number and legal information of the seller`, () => {
+    const seller = parseFixture(file).seller;
+
+    assert.equal(seller.registrationId, '[HRA-Eintrag]');
+    assert.equal(seller.legalInformation, '123/456/7890, HRA-Eintrag in […]');
+  });
+}
+
+test('KoSIT UBL: reads the payment means text next to the code', () => {
+  const means = parseFixture('03.06a-INVOICE_ubl.xml').payment.means[0];
+
+  assert.equal(means.code, '58');
+  assert.equal(means.text, 'SEPA-Überweisung');
+});

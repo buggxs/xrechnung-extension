@@ -58,7 +58,7 @@ class XRechnungCiiParser extends XmlPathReader {
     return {
       currency,
       header: this.parseHeader(sections),
-      seller: this.parseParty(
+      seller: this.parseSeller(
         this.child(sections.agreement, 'ram:SellerTradeParty'),
       ),
       buyer: this.parseParty(
@@ -134,6 +134,16 @@ class XRechnungCiiParser extends XmlPathReader {
       vatId: this.findTaxId(party, 'VA'),
       taxNumber: this.findTaxId(party, 'FC'),
       ...this.parseContact(this.child(party, 'ram:DefinedTradeContact')),
+    };
+  }
+
+  parseSeller(party) {
+    if (!party) return null;
+
+    return {
+      ...this.parseParty(party),
+      registrationId: this.text(party, 'ram:SpecifiedLegalOrganization/ram:ID'),
+      legalInformation: this.text(party, 'ram:Description'),
     };
   }
 
@@ -297,6 +307,7 @@ class XRechnungCiiParser extends XmlPathReader {
   parsePaymentMeans(means, settlement) {
     return {
       code: this.text(means, 'ram:TypeCode'),
+      text: this.text(means, 'ram:Information'),
       reference: this.text(settlement, 'ram:PaymentReference'),
       account:
         this.text(means, 'ram:PayeePartyCreditorFinancialAccount/ram:IBANID') ||
@@ -367,6 +378,7 @@ class XRechnungCiiParser extends XmlPathReader {
       rate: this.text(tax, 'ram:RateApplicablePercent'),
       category: this.text(tax, 'ram:CategoryCode'),
       exemptionReason: this.text(tax, 'ram:ExemptionReason'),
+      exemptionReasonCode: this.text(tax, 'ram:ExemptionReasonCode'),
     }));
   }
 
