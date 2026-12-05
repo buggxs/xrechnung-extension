@@ -6,6 +6,12 @@
   --muted: #4b5563;
   --border: #e5e7eb;
   --warning: #fef3c7;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --on-primary: #ffffff;
+  --border-strong: #6b7280;
+  --link: #2563eb;
+  --focus: #2563eb;
   color-scheme: light;
 }
 
@@ -18,6 +24,9 @@
     --muted: #a1a1aa;
     --border: #404040;
     --warning: #422006;
+    --border-strong: #71717a;
+    --link: #60a5fa;
+    --focus: #60a5fa;
     color-scheme: dark;
   }
 }
@@ -39,6 +48,7 @@ body {
 }
 
 .invoice-viewer,
+.action-bar,
 .source,
 .message {
   max-width: 1200px;
@@ -59,10 +69,6 @@ body {
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
   margin-bottom: 1.5rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
@@ -162,24 +168,75 @@ td p {
   margin-bottom: 1rem;
 }
 
-.download-btn {
-  flex-shrink: 0;
+.sheet-footer {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.button {
+  min-height: 40px;
   padding: 0.75rem 1rem;
-  border: none;
   border-radius: 6px;
-  background: #2563eb;
-  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 150ms;
 }
 
-.download-btn:hover {
-  background: #1d4ed8;
+.primary {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
-@media (max-width: 600px) {
-  .header {
-    flex-direction: column;
+.primary:hover,
+.primary:active {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.secondary:hover {
+  background: var(--panel);
+}
+
+a {
+  color: var(--link);
+}
+
+.button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
   }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 15mm;
 }
 
 @media print {
@@ -189,10 +246,88 @@ td p {
     --panel: #ffffff;
     --text: #000000;
     --muted: #333333;
+    --border: #999999;
+    --warning: #ffffff;
+    --link: #000000;
     color-scheme: light;
   }
 
-  .download-btn {
+  body {
+    padding: 0;
+    font-size: 10pt;
+  }
+
+  .action-bar,
+  .source {
     display: none;
+  }
+
+  .invoice-viewer {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  h1 {
+    font-size: 16pt;
+  }
+
+  h2 {
+    font-size: 12pt;
+    break-after: avoid;
+  }
+
+  section {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+  }
+
+  .header {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .parties {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  .parties > section,
+  .totals,
+  .payment-means,
+  tr {
+    break-inside: avoid;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  table,
+  td p {
+    font-size: 9pt;
+  }
+
+  th,
+  td {
+    padding: 0.5rem;
+  }
+
+  td:first-child {
+    min-width: 0;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: none;
   }
 }
