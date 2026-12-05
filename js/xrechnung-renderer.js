@@ -1,4 +1,11 @@
 /* exported XRechnungRenderer */
+/** @type {string} */
+const FALLBACK_FILE_NAME = 'rechnung';
+/** @type {number} */
+const MAX_FILE_NAME_LENGTH = 100;
+/** @type {string} */
+const SHEET_FOOTER_TEXT =
+  'Dargestellt mit XRechnung Viewer. Maßgeblich ist die Original-XML.';
 /**
  * Builds the invoice view from DOM nodes. Invoice values are only added as text,
  * never as HTML, because every invoice is untrusted input.
@@ -19,19 +26,50 @@ class XRechnungRenderer {
       this.renderPayment(),
       this.renderTextSection('Hinweise', this.invoice.notes),
       this.renderDocuments(),
+      this.element('footer', 'sheet-footer', [SHEET_FOOTER_TEXT]),
     ]);
+  }
+
+  renderActionBar() {
+    return this.element('div', 'action-bar', [
+      this.button('button primary', 'print', 'Drucken / als PDF speichern'),
+      this.button('button secondary', 'download', 'Original-XML herunterladen'),
+    ]);
+  }
+
+  documentTitle() {
+    /** @type {string} */
+    const heading = [
+      this.format.title(this.invoice.header),
+      singleLine(this.invoice.header.number),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    /** @type {string} */
+    const sellerName = singleLine(this.invoice.seller?.name);
+
+    return sellerName ? `${heading} – ${sellerName}` : heading;
+  }
+
+  xmlFileName() {
+    /** @type {string} */
+    const safeName = singleLine(this.invoice.header.number)
+      .replace(/[^\p{L}\p{N}_-]+/gu, '_')
+      .replace(/^[_-]+|[_-]+$/g, '')
+      .slice(0, MAX_FILE_NAME_LENGTH);
+    /** @type {boolean} */
+    const hasReadableName = /[\p{L}\p{N}]/u.test(safeName);
+
+    return `${hasReadableName ? safeName : FALLBACK_FILE_NAME}.xml`;
   }
 
   renderHeader() {
     return this.element('header', 'header', [
-      this.element('div', 'header-content', [
-        this.element('h1', '', [
-          `${this.format.title(this.invoice.header)} `,
-          this.field('number', this.invoice.header.number),
-        ]),
-        ...this.renderHeaderDetails(this.invoice.header),
+      this.element('h1', '', [
+        `${this.format.title(this.invoice.header)} `,
+        this.field('number', this.invoice.header.number),
       ]),
-      this.element('button', 'download-btn', ['XML herunterladen']),
+      ...this.renderHeaderDetails(this.invoice.header),
     ]);
   }
 
@@ -302,6 +340,14 @@ class XRechnungRenderer {
     ]);
   }
 
+  button(className, action, label) {
+    /** @type {HTMLButtonElement} */
+    const node = this.element('button', className, [label], { action });
+    node.type = 'button';
+
+    return node;
+  }
+
   field(key, value) {
     return this.element('span', '', [value], { field: key });
   }
@@ -316,4 +362,8 @@ class XRechnungRenderer {
 
     return node;
   }
+}
+
+function singleLine(value) {
+  return (value ?? '').replace(/\s+/g, ' ').trim();
 }

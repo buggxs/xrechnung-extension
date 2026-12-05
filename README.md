@@ -33,7 +33,7 @@ The viewer shows the values exactly as they are written in the invoice. It does 
 - payment means (for example IBAN, BIC, payment reference), payment terms including Skonto notes
 - notes and references to supporting documents
 
-The interface is in German. The viewer follows the system's light or dark mode and has a print layout (use the browser's print function).
+The interface is in German. The viewer follows the system's light or dark mode and has a print layout for printing or saving as PDF.
 
 ## Installation
 
@@ -55,7 +55,7 @@ Chrome 112 or newer is required.
 1. Open an XML invoice in Chrome: a web address or a local file whose path ends in `.xml` or `.XML`.
 2. If the file is a UBL or CII invoice, the extension opens a new tab with the invoice view. The original tab stays open.
 3. The view states where the invoice came from (local file or website). For invoices from websites, check the sender and bank details before you pay.
-4. Use **XML herunterladen** to save the original XML.
+4. Use **Drucken / als PDF speichern** (print / save as PDF) to print the invoice or save it as a PDF, and **Original-XML herunterladen** to save the original XML.
 
 **Local files:** Chrome only lets extensions read `file://` pages if you allow it. Open `chrome://extensions`, click **Details** on XRechnung Viewer and switch on **Allow access to file URLs** ("Zugriff auf Datei-URLs zulassen").
 
