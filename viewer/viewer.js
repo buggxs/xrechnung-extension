@@ -28,13 +28,13 @@ function describeSource(source) {
     : `Quelle: Webseite ${url.host}. Absender und Bankverbindung vor einer Zahlung prüfen.`;
 }
 
-function downloadXml(xml) {
+function downloadXml(xml, fileName) {
   /** @type {string} */
   const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
   /** @type {HTMLAnchorElement} */
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'invoice.xml';
+  link.download = fileName;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -42,13 +42,22 @@ function downloadXml(xml) {
 function showInvoice(xml, source) {
   /** @type {object} */
   const invoice = new XRechnungParser().parse(xml);
+  /** @type {XRechnungRenderer} */
+  const renderer = new XRechnungRenderer(invoice);
   viewerRoot.replaceChildren(
+    renderer.renderActionBar(),
     createParagraph('source', describeSource(source)),
-    new XRechnungRenderer(invoice).render(),
+    renderer.render(),
   );
+  document.title = renderer.documentTitle();
+  bindAction('print', () => window.print());
+  bindAction('download', () => downloadXml(xml, renderer.xmlFileName()));
+}
+
+function bindAction(action, handler) {
   viewerRoot
-    .querySelector('.download-btn')
-    .addEventListener('click', () => downloadXml(xml));
+    .querySelector(`[data-action="${action}"]`)
+    .addEventListener('click', handler);
 }
 
 async function loadInvoice(params) {
@@ -77,6 +86,7 @@ async function initViewer() {
         ? error.message
         : UNEXPECTED_ERROR;
     viewerRoot.replaceChildren(createParagraph('message', text));
+    document.title = text;
   }
 }
 
