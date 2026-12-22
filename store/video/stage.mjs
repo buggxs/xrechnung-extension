@@ -21,7 +21,7 @@ const STYLES = `
   #caption { left: ${CONTENT.x}px; top: 50px; width: ${CONTENT.width}px; color: #ffffff;
     font-size: 62px; line-height: 80px; font-weight: 700; }
   #window { left: ${CONTENT.x}px; top: ${CONTENT.y - 108}px; width: ${CONTENT.width}px;
-    height: ${CONTENT.height + 108}px; overflow: hidden; border-radius: 16px; background: #ffffff; }
+    overflow: hidden; border-radius: 16px; background: #ffffff; }
   #tabs { height: 52px; padding: 8px 16px 0 116px; display: flex; background: #d4d4d8; }
   .dot { position: absolute; top: 19px; width: 14px; height: 14px; border-radius: 50%; background: #a1a1aa; }
   .tab { position: relative; width: 420px; height: 44px; padding: 0 20px; line-height: 44px; font-size: 20px;
@@ -34,7 +34,9 @@ const STYLES = `
   #address .layer { left: 24px; right: 24px; }
   #content { position: relative; height: ${CONTENT.height}px; overflow: hidden; background: #ffffff; }
   #content img { left: 0; top: 0; width: ${CONTENT.width}px; }
-  #marker { border: 4px solid ${PRIMARY}; border-radius: 12px; }
+  /* Not scaled: the settings are lower than the page area while the window still shrinks. */
+  #settings-off, #settings-on { height: 100%; object-fit: none; object-position: 0 0; background: #ffffff; }
+  #marker { border: 6px solid ${PRIMARY}; border-radius: 12px; }
   #dim { inset: 0; background: #18181b; }
   #sheet { left: 640px; top: 160px; width: 640px; height: 905px; box-shadow: 0 16px 48px rgb(0 0 0 / 45%); }
   #ring { width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 6px solid ${PRIMARY}; border-radius: 50%;
@@ -86,7 +88,7 @@ function browserWindow(captures) {
 }
 
 function markerPosition({ x, y, width, height }) {
-  return `left:${x - 24}px; top:${y - 4}px; width:${width + 48}px; height:${height + 8}px`;
+  return `left:${x - 12}px; top:${y - 4}px; width:${width + 24}px; height:${height + 8}px`;
 }
 
 export function stageHtml(language, captures, closingLine) {

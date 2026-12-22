@@ -3,6 +3,7 @@ import { CONTENT } from './stage.mjs';
 
 const BASE_STATE = {
   page: 0,
+  contentHeight: CONTENT.height,
   scroll: 0,
   hover: 0,
   toggle: 0,
@@ -16,7 +17,6 @@ const BASE_STATE = {
   endContent: 0,
 };
 const CAPTION_FADE_SECONDS = 0.25;
-const CURSOR_START = { x: 1180, y: 860 };
 
 // Smooth transition from 0 to 1 that starts at `start` and takes `length` seconds.
 function ramp(time, start, length) {
@@ -31,13 +31,15 @@ function pulse(time, start, length) {
   );
 }
 
-function moveCursor(target, progress) {
-  const x = CONTENT.x + target.x;
-  const y = CONTENT.y + target.y;
+function mix(from, to, progress) {
+  return from + (to - from) * progress;
+}
 
+// Positions are relative to the page area of the browser window.
+function moveCursor(start, target, progress) {
   return {
-    cursorX: CURSOR_START.x + (x - CURSOR_START.x) * progress,
-    cursorY: CURSOR_START.y + (y - CURSOR_START.y) * progress,
+    cursorX: CONTENT.x + mix(start.x, target.x, progress),
+    cursorY: CONTENT.y + mix(start.y, target.y, progress),
   };
 }
 
@@ -59,25 +61,27 @@ const SCENES = [
   (time, { scrollStops, printButton }) => ({
     page: 1,
     scroll: scrollStops.at(-1) * (1 - ramp(time, 0.1, 1.1)),
-    ...moveCursor(printButton, ramp(time, 1, 1)),
+    ...moveCursor({ x: 1020, y: 580 }, printButton, ramp(time, 1, 1)),
     cursorOpacity: ramp(time, 0.7, 0.3) - ramp(time, 2.6, 0.3),
     hover: ramp(time, 1.85, 0.15) - ramp(time, 2.6, 0.3),
     press: pulse(time, 2.2, 0.4),
     sheet: ramp(time, 2.7, 0.5),
   }),
 
-  (time, { settingToggle }) => ({
+  (time, { settingToggle, settingsHeight }) => ({
     page: 1 + ramp(time, 0.35, 0.3),
+    contentHeight: mix(CONTENT.height, settingsHeight, ramp(time, 0.35, 0.3)),
     sheet: 1 - ramp(time, 0, 0.35),
-    ...moveCursor(settingToggle, ramp(time, 1, 1)),
+    ...moveCursor({ x: 980, y: 170 }, settingToggle, ramp(time, 1, 1)),
     cursorOpacity: ramp(time, 0.8, 0.3),
     marker: ramp(time, 0.8, 0.3),
     press: pulse(time, 2.3, 0.4),
     toggle: ramp(time, 2.5, 0.15),
   }),
 
-  (time) => ({
+  (time, { settingsHeight }) => ({
     page: 2,
+    contentHeight: settingsHeight,
     toggle: 1,
     end: ramp(time, 0, 0.35),
     endContent: ramp(time, 0.3, 0.4),

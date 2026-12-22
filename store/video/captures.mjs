@@ -24,6 +24,11 @@ const VIEWPORT = {
 const SHEET = { width: 793, height: 1122 };
 const PDF_VIEWPORT = { width: 993, height: 1200, scale: 2 };
 const SHEET_CLIP = { x: 100, y: 3, ...SHEET };
+// The settings are 680 px wide. A narrow viewport shows them as large as possible.
+const SETTINGS_SCALE = CONTENT.width / 704;
+const SETTINGS_VIEWPORT = { width: 704, height: 465, scale: SETTINGS_SCALE };
+const SETTINGS_BOTTOM_MARGIN = 12;
+const FIRST_ROW = '#siteSettings';
 const HOVER_TRANSITION_MS = 400;
 const PAGE_SETTLE_MS = 1000;
 
@@ -74,9 +79,9 @@ function pointerTarget({ x, y, width, height }) {
   return { x: x + width / 2, y: y + height * 0.8 };
 }
 
-function toStage(rect) {
+function toStage(rect, scale = SCALE) {
   return Object.fromEntries(
-    Object.entries(rect).map(([key, value]) => [key, value * SCALE]),
+    Object.entries(rect).map(([key, value]) => [key, value * scale]),
   );
 }
 
@@ -180,45 +185,75 @@ async function findExtensionId(page) {
   return id;
 }
 
-// The settings page nests its elements in shadow roots.
-function withFileAccessRow(expression) {
+// The settings page nests its elements in shadow roots, so find() searches them as well.
+function inSettings(expression) {
   return `(() => {
-    const find = (root, selector) => {
+    const find = (selector, root = document) => {
       const found = root.querySelector(selector);
       if (found) return found;
       for (const { shadowRoot } of root.querySelectorAll('*')) {
-        const nested = shadowRoot && find(shadowRoot, selector);
+        const nested = shadowRoot && find(selector, shadowRoot);
         if (nested) return nested;
       }
     };
-    const row = find(document, '#allow-on-file-urls');
-    const toggle = find(row.shadowRoot, 'cr-toggle');
-    return ${expression};
+    const box = (element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    const row = find('#allow-on-file-urls');
+    const toggle = find('cr-toggle', row.shadowRoot);
+    return (${expression});
   })()`;
 }
 
-const MEASURE_ROW = withFileAccessRow(`[row, toggle].map((element) => {
-  const { x, y, width, height } = element.getBoundingClientRect();
-  return { x, y, width, height };
-})`);
+function measureSettings(page) {
+  return page.evaluate(
+    inSettings(`{
+      header: box(find('cr-toolbar')),
+      firstRow: box(find('${FIRST_ROW}')),
+      row: box(row),
+      toggle: box(toggle),
+      folder: box(find('#load-path')),
+    }`),
+  );
+}
+
+// Shows only the rows from the site settings to the file access. The section below names the local folder
+// of the extension and must stay outside the picture.
+async function showFileAccessRow(page) {
+  const { header, firstRow, row } = await measureSettings(page);
+  const height = Math.round(
+    header.height + row.y + row.height - firstRow.y + SETTINGS_BOTTOM_MARGIN,
+  );
+  await page.send('Emulation.setDeviceMetricsOverride', {
+    width: SETTINGS_VIEWPORT.width,
+    height,
+    deviceScaleFactor: SETTINGS_SCALE,
+    mobile: false,
+  });
+  await page.evaluate(
+    inSettings(`find('${FIRST_ROW}').scrollIntoView({ block: 'start' })`),
+  );
+  const layout = await measureSettings(page);
+  if (layout.folder.y < height)
+    throw new Error('The settings picture would show the local folder.');
+
+  return { ...layout, height };
+}
 
 async function openFileAccessSetting(page, id) {
   // --load-extension grants file access, a user starts without it.
   await page.evaluate(
     `chrome.developerPrivate.updateExtensionConfiguration({ extensionId: '${id}', fileAccess: false })`,
   );
-  await page.open(`chrome://extensions/?id=${id}`, VIEWPORT);
+  await page.open(`chrome://extensions/?id=${id}`, SETTINGS_VIEWPORT);
   await sleep(PAGE_SETTLE_MS);
-  // The section below the row names the local folder of the extension, so it stays outside the picture.
-  await page.evaluate(
-    withFileAccessRow(
-      `(row.style.scrollMarginBottom = '14px', row.scrollIntoView({ block: 'end' }))`,
-    ),
-  );
+
+  return showFileAccessRow(page);
 }
 
 async function captureToggle(page, path, isOn) {
-  if ((await page.evaluate(withFileAccessRow('toggle.checked'))) !== isOn)
+  if ((await page.evaluate(inSettings('toggle.checked'))) !== isOn)
     throw new Error(`File access should be ${isOn ? 'on' : 'off'}.`);
 
   return save(path, await page.screenshot());
@@ -230,19 +265,19 @@ export async function captureSettings(workDir, language) {
   const page = await launchWithExtension(profileDir, language);
   try {
     const id = await findExtensionId(page);
-    await openFileAccessSetting(page, id);
-    const [row, toggle] = await page.evaluate(MEASURE_ROW);
+    const { row, toggle, height } = await openFileAccessSetting(page, id);
     const path = (state) => join(workDir, `settings-${language}-${state}.png`);
     const settingsOff = await captureToggle(page, path('off'), false);
-    await page.evaluate(withFileAccessRow('toggle.click()'));
+    await page.evaluate(inSettings('toggle.click()'));
     await sleep(PAGE_SETTLE_MS);
 
     return {
       settingsOff,
       settingsOn: await captureToggle(page, path('on'), true),
       settingsTitle: await page.evaluate('document.title'),
-      settingRow: toStage(row),
-      settingToggle: toStage(pointerTarget(toggle)),
+      settingsHeight: Math.floor(height * SETTINGS_SCALE),
+      settingRow: toStage(row, SETTINGS_SCALE),
+      settingToggle: toStage(pointerTarget(toggle), SETTINGS_SCALE),
     };
   } finally {
     await page.close();

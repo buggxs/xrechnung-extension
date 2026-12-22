@@ -9,6 +9,7 @@ window.showFrame = (state) => {
 
   document.getElementById('caption').textContent = state.caption;
   show('caption', state.captionOpacity);
+  style('content').height = `${state.contentHeight}px`;
   show('viewer', viewer);
   show('viewer-hover', state.hover * viewer);
   show('settings-off', settings);
