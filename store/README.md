@@ -1,6 +1,6 @@
-# Store images
+# Store images and demo video
 
-This folder creates the images for the Chrome Web Store listing. It is a development tool and not part of the extension.
+This folder creates the images and the demo video for the Chrome Web Store listing. It is a development tool and not part of the extension.
 
 ## Generate
 
@@ -27,6 +27,43 @@ The viewer normally reads the invoice from `chrome.storage.session`. The generat
 | `images/marquee-1400x560.png`            | 1400 × 560 | Marquee promo tile                                  |
 
 Texts come from the German store copy. After a change to the viewer or popup, run the command again and commit the new images.
+
+## Demo video
+
+```sh
+CHROME=/path/to/chrome-for-testing npm run store:video
+```
+
+The script `store/video/generate.mjs` creates these files. Nothing is uploaded.
+
+| File                                              | Format                                       | In the repository      |
+| ------------------------------------------------- | -------------------------------------------- | ---------------------- |
+| `dist/video/demo-de.mp4`, `demo-en.mp4`           | 1920 × 1080, 30 fps, H.264, about 30 seconds | no, `dist/` is ignored |
+| `store/images/demo.gif` (English, for the README) | 960 × 540, 10 fps, at most 5 MB              | yes                    |
+
+Requirements:
+
+- `ffmpeg` and `ffprobe` on the `PATH`, with the encoder `libx264`.
+- `CHROME` must point to Chrome for Testing or Chromium. One scene shows the real settings page of the extension, and Google Chrome ignores the `--load-extension` switch needed for that.
+
+The script photographs the real pages: the XML file in Chrome, the viewer, the first page of the PDF that Chrome prints from the viewer, and the extension settings before and after the click on the switch. It places the pictures on a stage page, photographs every distinct moment and lets `ffmpeg` join the frames. There is no screen recording, so every run shows the same video. The interface of the extension is German in both videos.
+
+Texts and scene lengths are in `video/script.mjs`, movements in `video/timeline.mjs`, the design in `video/stage.mjs`.
+
+### Voice-over
+
+The videos are silent and can be understood without sound. To add a voice, set `VOICE_DIR` to a folder with one MP3 file per scene:
+
+```text
+de/1.mp3 … de/6.mp3
+en/1.mp3 … en/6.mp3
+```
+
+```sh
+VOICE_DIR=/path/to/voice npm run store:video
+```
+
+Each file starts shortly after its scene, and all files are brought to the same loudness. A scene gets longer if its sentence needs more time. If a language has no files at all, its video stays silent; if only some files are missing, the script stops. The GIF does not depend on the voice. Do not commit voice files or MP4 files.
 
 ## Sample data
 
