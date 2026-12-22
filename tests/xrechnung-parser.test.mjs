@@ -62,6 +62,21 @@ test('returns empty values instead of failing when optional data is missing', ()
   assert.equal(invoice.delivery, null);
 });
 
+test('removes the subject code only from invoice notes that start with one', () => {
+  const xml = invoiceXml.replace(
+    '<cbc:Note>Vielen Dank für Ihren Auftrag.</cbc:Note>',
+    `<cbc:Note>#AAC#Lieferung frei Haus</cbc:Note>
+    <cbc:Note>Vielen Dank für Ihren Auftrag.</cbc:Note>
+    <cbc:Note>#1 Priorität: siehe #ADU# im Anhang</cbc:Note>`,
+  );
+
+  assert.deepEqual(parse(xml).notes, [
+    'Lieferung frei Haus',
+    'Vielen Dank für Ihren Auftrag.',
+    '#1 Priorität: siehe #ADU# im Anhang',
+  ]);
+});
+
 test('rejects XML that is neither a UBL nor a CII invoice with an explanation', () => {
   const xml = '<order xmlns="urn:example:order"/>';
 

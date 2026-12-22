@@ -12,16 +12,14 @@ const { XRechnungParser, UnsupportedInvoiceError } = loadScripts(
 
 // Differences between the UBL and CII file of a KoSIT pair that do not come from the mapping.
 const PAIR_EXCEPTIONS = {
-  // UBL writes the note subject code (BT-21) into the text ("#ADU#..."), CII has its own SubjectCode element.
-  notes: (invoice) => delete invoice.notes,
   // The UBL parser takes PartyName as trading name, which is the only name of a UBL payee; CII has no trading name there.
   payeeTradingName: (invoice) => delete invoice.payee.tradingName,
   // The CII file of 02.01a states RoundingAmount 0, the UBL file has no PayableRoundingAmount.
   rounding: (invoice) => delete invoice.totals.rounding,
 };
 const PAIRS = [
-  { name: '01.01a', exceptions: ['notes'] },
-  { name: '02.01a', exceptions: ['notes', 'payeeTradingName', 'rounding'] },
+  { name: '01.01a', exceptions: [] },
+  { name: '02.01a', exceptions: ['payeeTradingName', 'rounding'] },
 ];
 
 function readFixture(file) {

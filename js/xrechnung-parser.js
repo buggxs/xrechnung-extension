@@ -21,6 +21,8 @@ const UBL_NAMESPACES = [
 ];
 /** @type {string[]} */
 const LINE_ELEMENTS = ['InvoiceLine', 'CreditNoteLine', 'SubInvoiceLine'];
+/** @type {RegExp} */
+const NOTE_SUBJECT_CODE = /^#[A-Z]{3}#\s*/;
 
 class UnsupportedInvoiceError extends Error {}
 
@@ -117,9 +119,16 @@ class XRechnungParser extends XmlPathReader {
       lines: this.parseLines(root),
       payment: this.parsePayment(root),
       totals: this.parseTotals(root, currency),
-      notes: this.texts(root, 'cbc:Note'),
+      notes: this.parseNotes(root),
       documents: this.parseDocuments(root),
     };
+  }
+
+  parseNotes(root) {
+    // UBL puts the subject code (BT-21) in front of the note text: "#ADU#Text".
+    return this.texts(root, 'cbc:Note')
+      .map((note) => note.replace(NOTE_SUBJECT_CODE, ''))
+      .filter(Boolean);
   }
 
   parseHeader(root) {
