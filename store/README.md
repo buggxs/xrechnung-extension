@@ -34,14 +34,10 @@ Texts come from the German store copy. After a change to the viewer or popup, ru
 
 ## Packaging the extension
 
-The store package contains only the extension files. Leave these folders out of the ZIP:
+```sh
+npm run package
+```
 
-- `store/`
-- `scripts/`
-- `tests/`
-- `node_modules/`
-- `.github/`
+The script `scripts/package.mjs` writes `dist/xrechnung-viewer-<version>.zip` with `git archive`. The version comes from `manifest.json`. The package is built from the last commit (`HEAD`), so commit your changes first; uncommitted changes are not included. The `dist/` folder is not part of the repository, and nothing is uploaded.
 
-Development files in the root (`package.json`, `package-lock.json`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.nvmrc`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`) are not needed in the package either.
-
-Keep `_locales/` in the package: the manifest takes the extension name and short description from there.
+The ZIP contains only the paths listed in `PACKAGE_PATHS` in the script. New files in `_locales/`, `js/`, `popup/` and `viewer/` are included automatically. If the extension loads a new file from another place, such as a new image in `images/`, add it to the list.

@@ -8,7 +8,7 @@ A Chrome extension that shows XRechnung e-invoices in UBL and CII format as a re
 
 **Installation:** im Chrome Web Store verfügbar (nach „XRechnung Viewer“ suchen). Für lokale Dateien muss unter `chrome://extensions` → XRechnung Viewer → Details die Option „Zugriff auf Datei-URLs zulassen“ eingeschaltet sein.
 
-**Datenschutz:** Die Rechnung wird nur in Ihrem Browser verarbeitet. Die Erweiterung sendet keine Daten an Server und lädt nichts aus dem Internet nach. Die Rechnung liegt nur so lange im flüchtigen Zwischenspeicher der Erweiterung, bis der Ansichts-Tab geschlossen wird, spätestens bis zum Neustart des Browsers. Details: [Datenschutzerklärung](PRIVACY.md).
+**Datenschutz:** Die Rechnung wird nur in Ihrem Browser verarbeitet. Die Erweiterung sendet keine Daten an Server und lädt nichts aus dem Internet nach. Die Rechnung liegt nur im flüchtigen Zwischenspeicher der Erweiterung und wird gelöscht, wenn Sie den Tab mit der geladenen Rechnungsansicht schließen. Wird der Tab geschlossen, bevor die Ansicht fertig geladen ist, bleibt sie dort bis zum Neustart des Browsers. Details: [Datenschutzerklärung](PRIVACY.md).
 
 **Unterstützt:** XRechnung im UBL- und im CII-Format (Rechnung und Gutschrift), auch die XML-Datei aus einer ZUGFeRD-/Factur-X-Rechnung. **Nicht unterstützt:** ZUGFeRD-/Factur-X-PDFs selbst.
 
@@ -65,7 +65,7 @@ Files that are not invoices, or are not well-formed XML, are left untouched.
 
 - The invoice is processed only inside your browser. The extension sends no data to any server and loads no external resources. The content security policy of the extension pages blocks all external sources.
 - To pass the invoice to the viewer tab, the extension keeps it in `chrome.storage.session`. This storage lives in memory only and is never written to disk. The viewer's address contains only a random ID, so invoice data does not end up in the browser history.
-- The stored invoice is removed when you close the viewer tab. Chrome also clears this storage when the browser restarts or the extension is reloaded or updated.
+- The stored invoice is removed when you close the tab with the loaded invoice view. If the tab is closed before the view has finished loading, the invoice stays in this memory until the browser restarts. Chrome clears this storage when the browser restarts and when the extension is reloaded or updated.
 - The extension has no accounts, no analytics and no tracking.
 
 Details: [Privacy Policy](PRIVACY.md#privacy-policy-for-the-chrome-extension-xrechnung-viewer) (German and English).
@@ -74,7 +74,7 @@ Details: [Privacy Policy](PRIVACY.md#privacy-policy-for-the-chrome-extension-xre
 
 | Permission                                                        | Why it is needed                                                                                                                                                                                                                             |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `storage`                                                         | Keeps the open invoice in `chrome.storage.session` (memory only) until the viewer tab is closed.                                                                                                                                             |
+| `storage`                                                         | Keeps the open invoice in `chrome.storage.session` (memory only) for the viewer tab, see [Privacy](#privacy).                                                                                                                                |
 | Host access `file://*/*.xml`, `http://*/*.xml`, `https://*/*.xml` | The content script runs only on pages whose path ends in `.xml` (also `.XML`). It checks whether the document is an e-invoice and, if so, hands the XML to the viewer. The `file://` pattern additionally needs "Allow access to file URLs". |
 
 The extension does not request access to other pages and exposes no files to websites.
@@ -94,7 +94,11 @@ The same checks run in GitHub Actions for every pull request against `main`.
 
 ### Store images
 
-`npm run store:images` renders the screenshots and promo tiles for the Chrome Web Store from the real viewer and popup with headless Chrome. See [store/README.md](store/README.md), which also lists the folders to leave out when packaging the extension.
+`npm run store:images` renders the screenshots and promo tiles for the Chrome Web Store from the real viewer and popup with headless Chrome. See [store/README.md](store/README.md).
+
+### Store package
+
+`npm run package` builds `dist/xrechnung-viewer-<version>.zip` for the Chrome Web Store from the last commit. It contains only the files the extension loads. See [store/README.md](store/README.md#packaging-the-extension).
 
 ### Icons
 
@@ -122,6 +126,7 @@ js/xrechnung-renderer.js   Builds the invoice view from DOM nodes (text only, no
 viewer/                    Viewer page that shows the invoice
 popup/                     Popup of the toolbar icon
 images/                    Icon sources (SVG) and the PNG icons rendered from them
+scripts/package.mjs        Builds the ZIP for the Chrome Web Store
 scripts/render-icons.sh    Renders the PNG icons from the SVG sources with headless Chrome
 store/                     Generator, sample data and images for the Chrome Web Store listing (not part of the package)
 tests/                     Parser tests, fictitious sample invoices and official KoSIT samples (Apache-2.0)
