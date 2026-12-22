@@ -66,13 +66,30 @@ const POPUP_SHOT = {
   points: ['Kein Upload', 'Keine Konten', 'Kein Tracking'],
 };
 
-function chromeMock(xml, source) {
-  const entry = JSON.stringify({ xml, source });
+async function readVersion() {
+  const manifest = await readFile(join(ROOT, 'manifest.json'), 'utf8');
 
+  return JSON.parse(manifest).version;
+}
+
+function chromeMock(version, entry = null) {
   return `Object.defineProperty(window, 'chrome', { value: {
-    storage: { session: { get: async (id) => ({ [id]: ${entry} }) } },
-    runtime: { sendMessage() {} },
+    storage: { session: { get: async (id) => ({ [id]: ${JSON.stringify(entry)} }) } },
+    runtime: {
+      sendMessage() {},
+      getManifest: () => ({ version: ${JSON.stringify(version)} }),
+    },
   } });`;
+}
+
+// Extension pages opened as files have no chrome.* APIs, so a stand-in is injected before their scripts run.
+async function openWithChromeMock(page, url, options, entry) {
+  const { identifier } = await page.send(
+    'Page.addScriptToEvaluateOnNewDocument',
+    { source: chromeMock(await readVersion(), entry) },
+  );
+  await page.open(url, options);
+  await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 }
 
 // Scrolls so that the section ends 24 px above the bottom edge of the viewport.
@@ -89,24 +106,23 @@ async function renderViewer(page, shot, size) {
     join(ROOT, 'store', 'fixtures', shot.fixture),
     'utf8',
   );
-  const { identifier } = await page.send(
-    'Page.addScriptToEvaluateOnNewDocument',
-    {
-      source: chromeMock(xml, shot.source),
-    },
+  await openWithChromeMock(
+    page,
+    VIEWER_URL,
+    { ...size, colorScheme: shot.isDark ? 'dark' : 'light' },
+    { xml, source: shot.source },
   );
-  await page.open(VIEWER_URL, {
-    ...size,
-    colorScheme: shot.isDark ? 'dark' : 'light',
-  });
   if (shot.sectionEnd) await page.evaluate(scrollToSectionEnd(shot.sectionEnd));
-  await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
 
   return page.screenshot();
 }
 
 async function renderPopup(page) {
-  await page.open(POPUP_URL, { width: 406, height: 800, scale: 2 });
+  await openWithChromeMock(page, POPUP_URL, {
+    width: 406,
+    height: 800,
+    scale: 2,
+  });
   const rect = await page.evaluate(`(() => {
     const { x, y, width, height } = document.querySelector('.popup-container').getBoundingClientRect();
     return { x, y, width, height };
