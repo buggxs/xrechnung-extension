@@ -1,12 +1,9 @@
 // Renders the Chrome Web Store images from the real viewer and popup with headless Chrome.
 // Usage: npm run store:images (set CHROME to override the Chrome binary).
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ChromePage } from './cdp.mjs';
 import {
-  CHROME,
   LOCAL_SOURCE,
   NAME,
   ROOT,
@@ -19,6 +16,7 @@ import {
   promoTile,
   viewerScreenshot,
 } from './layouts.mjs';
+import { runScript, withChrome } from './run.mjs';
 
 const OUTPUT_DIR = join(ROOT, 'store', 'images');
 const POPUP_URL = pathToFileURL(join(ROOT, 'popup', 'popup.html')).href;
@@ -174,17 +172,12 @@ async function renderPromoImages(page, workDir) {
 }
 
 async function main() {
-  const workDir = await mkdtemp(join(tmpdir(), 'xrechnung-store-'));
   await mkdir(OUTPUT_DIR, { recursive: true });
-  const page = await ChromePage.launch(CHROME, join(workDir, 'profile'));
-  try {
+  await withChrome('xrechnung-store-', async (page, workDir) => {
     await renderViewerShots(page, workDir);
     await renderPopupShot(page, workDir);
     await renderPromoImages(page, workDir);
-  } finally {
-    await page.close();
-    await rm(workDir, { recursive: true, force: true });
-  }
+  });
 }
 
-await main();
+await runScript(main);

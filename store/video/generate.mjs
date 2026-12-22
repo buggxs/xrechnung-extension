@@ -1,11 +1,10 @@
 // Creates the demo videos (German, English) and the GIF for the README from the real extension.
 // Usage: npm run store:video (needs ffmpeg and CHROME, see store/README.md).
-import { link, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, mkdir, stat, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ChromePage } from '../cdp.mjs';
-import { CHROME, ROOT } from '../extension-pages.mjs';
+import { ROOT } from '../extension-pages.mjs';
+import { runScript, withChrome } from '../run.mjs';
 import { captureInvoice, captureSettings } from './captures.mjs';
 import {
   encodeGif,
@@ -132,22 +131,12 @@ async function createLanguage(page, workDir, language, invoice, voiceFiles) {
 async function main() {
   requireFfmpeg();
   const voices = findVoices();
-  const workDir = await mkdtemp(join(tmpdir(), 'xrechnung-video-'));
   await mkdir(VIDEO_DIR, { recursive: true });
-  const page = await ChromePage.launch(CHROME, join(workDir, 'profile'));
-  try {
+  await withChrome('xrechnung-video-', async (page, workDir) => {
     const invoice = await captureInvoice(page, workDir);
     for (const language of Object.keys(CAPTIONS))
       await createLanguage(page, workDir, language, invoice, voices[language]);
-  } finally {
-    await page.close();
-    await rm(workDir, { recursive: true, force: true });
-  }
+  });
 }
 
-try {
-  await main();
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
-}
+await runScript(main);
