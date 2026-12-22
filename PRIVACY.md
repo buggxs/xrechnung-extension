@@ -25,7 +25,7 @@ Zur Anzeige der Herkunft verwendet die Erweiterung die Adresse der geöffneten D
 - Damit die Rechnungsansicht die Rechnung lesen kann, legt die Erweiterung die Rechnung vorübergehend im Sitzungsspeicher der Erweiterung ab (chrome.storage.session). Dieser Speicher liegt nur im Arbeitsspeicher und wird nicht auf die Festplatte geschrieben.
 - Die Rechnung wird gelöscht, wenn Sie den Tab mit der geladenen Rechnungsansicht schließen. Wird der Tab geschlossen, bevor die Ansicht fertig geladen ist, bleibt sie bis zum Neustart des Browsers im flüchtigen Speicher. Chrome löscht diesen Speicher beim Neustart des Browsers sowie beim Neuladen oder Aktualisieren der Erweiterung.
 - Die Adresse der Rechnungsansicht enthält nur eine zufällige Kennung. Rechnungsdaten gelangen dadurch nicht in Ihren Browserverlauf.
-- Wenn Sie „XML herunterladen“ wählen, speichert Ihr Browser die Original-Datei an einem Ort, den Sie bestimmen. Darauf hat die Erweiterung danach keinen Zugriff.
+- Wenn Sie „Original-XML herunterladen“ wählen, speichert Ihr Browser die Original-Datei an einem Ort, den Sie bestimmen. Darauf hat die Erweiterung danach keinen Zugriff.
 
 ## Keine Weitergabe
 
@@ -81,7 +81,7 @@ To show where the invoice came from, the extension uses the address of the opene
 - So that the invoice view can read the invoice, the extension temporarily keeps it in the extension's session storage (chrome.storage.session). This storage lives in memory only and is never written to disk.
 - The invoice is deleted when you close the tab with the loaded invoice view. If the tab is closed before the view has finished loading, the invoice stays in temporary memory until the browser restarts. Chrome clears this storage when the browser restarts and when the extension is reloaded or updated.
 - The address of the invoice view contains only a random ID. Invoice data therefore does not end up in your browser history.
-- If you choose "XML herunterladen" (download XML), your browser saves the original file to a location you choose. The extension has no access to it afterwards.
+- If you choose "Original-XML herunterladen" (download original XML), your browser saves the original file to a location you choose. The extension has no access to it afterwards.
 
 ## No sharing
 
