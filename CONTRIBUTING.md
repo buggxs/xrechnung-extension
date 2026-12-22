@@ -56,6 +56,15 @@ If you change the extension's behavior, also load it unpacked in Chrome (see the
 - Do not add network requests, external resources or new permissions without discussing them in an issue first.
 - Tests cover business logic such as the parser: one success case plus one or two relevant edge cases per function.
 
+## Changing the version
+
+The popup reads its version from `manifest.json`. For a new version, change the number in these places:
+
+- `manifest.json`
+- `package.json` and `package-lock.json` (`npm version <version> --no-git-tag-version` updates both)
+- `.github/ISSUE_TEMPLATE/bug_report.yml` (example value)
+- `SECURITY.md` (supported versions, only when the major or minor version changes)
+
 ## License of contributions
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE) of this project.
