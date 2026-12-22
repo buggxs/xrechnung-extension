@@ -2,6 +2,8 @@
 
 A Chrome extension that shows XRechnung e-invoices in UBL and CII format as a readable invoice, locally in your browser.
 
+![Demo: an XRechnung opens in Chrome as raw XML, XRechnung Viewer shows it as a readable invoice in a new tab. The invoice is scrolled to the payment details and printed as an A4 page. For local files, "Allow access to file URLs" is switched on once in the extension settings.](store/images/demo.gif)
+
 ## Kurz auf Deutsch
 
 **Zweck:** XRechnung Viewer zeigt E-Rechnungen im XRechnung-Format (UBL und CII) als lesbare Rechnung an. Öffnen Sie eine XML-Rechnung in Chrome, und die Erweiterung öffnet automatisch einen neuen Tab mit der Rechnungsansicht.
@@ -96,6 +98,10 @@ The same checks run in GitHub Actions for every pull request against `main`.
 
 `npm run store:images` renders the screenshots and promo tiles for the Chrome Web Store from the real viewer and popup with headless Chrome. See [store/README.md](store/README.md).
 
+### Demo video
+
+`npm run store:video` creates the demo videos (German and English) and the GIF above from the real extension. It needs `ffmpeg` and Chrome for Testing or Chromium. See [store/README.md](store/README.md#demo-video).
+
 ### Store package
 
 `npm run package` builds `dist/xrechnung-viewer-<version>.zip` for the Chrome Web Store from the last commit. It contains only the files the extension loads. See [store/README.md](store/README.md#packaging-the-extension).
@@ -128,7 +134,7 @@ popup/                     Popup of the toolbar icon
 images/                    Icon sources (SVG) and the PNG icons rendered from them
 scripts/package.mjs        Builds the ZIP for the Chrome Web Store
 scripts/render-icons.sh    Renders the PNG icons from the SVG sources with headless Chrome
-store/                     Generator, sample data and images for the Chrome Web Store listing (not part of the package)
+store/                     Generators, sample data, images and demo video for the Chrome Web Store listing (not part of the package)
 tests/                     Parser tests, fictitious sample invoices and official KoSIT samples (Apache-2.0)
 ```
 

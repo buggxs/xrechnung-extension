@@ -9,6 +9,7 @@
     "format:check": "prettier --check .",
     "test": "node --test",
     "store:images": "node store/generate.mjs",
+    "store:video": "node store/video/generate.mjs",
     "package": "node scripts/package.mjs"
   },
   "devDependencies": {

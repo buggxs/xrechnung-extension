@@ -13,8 +13,18 @@ const CHROME_ARGS = [
   '--remote-debugging-port=0',
 ];
 
-async function readDebuggingPort(profileDir) {
+function hasExited({ exitCode, signalCode }) {
+  return exitCode !== null || signalCode !== null;
+}
+
+async function readDebuggingPort(process, profileDir) {
+  let startError;
+  process.once('error', (error) => (startError = error));
   for (let attempt = 0; attempt < 100; attempt++) {
+    if (startError || hasExited(process))
+      throw new Error(
+        `Chrome did not start: ${process.spawnfile}. Set CHROME to the path of the Chrome binary.`,
+      );
     try {
       const content = await readFile(join(profileDir, 'DevToolsActivePort'));
       return content.toString().split('\n')[0];
@@ -23,6 +33,13 @@ async function readDebuggingPort(profileDir) {
     }
   }
   throw new Error('Chrome did not open a debugging port.');
+}
+
+async function stop(process, signal) {
+  if (hasExited(process)) return;
+  const exited = new Promise((resolve) => process.once('exit', resolve));
+  process.kill(signal);
+  await exited;
 }
 
 async function findPageSocketUrl(port) {
@@ -37,13 +54,22 @@ async function findPageSocketUrl(port) {
  * Uses only Node built-ins (child_process, fetch, WebSocket).
  */
 export class ChromePage {
-  static async launch(chromePath, profileDir) {
+  static async launch(chromePath, profileDir, args = ['about:blank']) {
     const process = spawn(
       chromePath,
-      [...CHROME_ARGS, `--user-data-dir=${profileDir}`, 'about:blank'],
+      [...CHROME_ARGS, `--user-data-dir=${profileDir}`, ...args],
       { stdio: 'ignore' },
     );
-    const port = await readDebuggingPort(profileDir);
+    try {
+      return await ChromePage.connect(process, profileDir);
+    } catch (error) {
+      await stop(process, 'SIGKILL');
+      throw error;
+    }
+  }
+
+  static async connect(process, profileDir) {
+    const port = await readDebuggingPort(process, profileDir);
     const socket = new WebSocket(await findPageSocketUrl(port));
     await new Promise((resolve) => socket.addEventListener('open', resolve));
     const page = new ChromePage(process, socket);
@@ -128,9 +154,7 @@ export class ChromePage {
   }
 
   async close() {
-    const exited = new Promise((resolve) => this.process.once('exit', resolve));
     this.socket.close();
-    this.process.kill();
-    await exited;
+    await stop(this.process, 'SIGTERM');
   }
 }
