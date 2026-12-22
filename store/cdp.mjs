@@ -37,10 +37,10 @@ async function findPageSocketUrl(port) {
  * Uses only Node built-ins (child_process, fetch, WebSocket).
  */
 export class ChromePage {
-  static async launch(chromePath, profileDir) {
+  static async launch(chromePath, profileDir, args = ['about:blank']) {
     const process = spawn(
       chromePath,
-      [...CHROME_ARGS, `--user-data-dir=${profileDir}`, 'about:blank'],
+      [...CHROME_ARGS, `--user-data-dir=${profileDir}`, ...args],
       { stdio: 'ignore' },
     );
     const port = await readDebuggingPort(profileDir);

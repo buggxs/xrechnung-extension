@@ -1,10 +1,10 @@
 // HTML layouts for the store images. Sizes and colors follow the design spec for the store graphics.
 
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const PRIMARY = '#2563eb';
+export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+export const PRIMARY = '#2563eb';
 const WHITE = '#ffffff';
 
-function escapeHtml(text) {
+export function escapeHtml(text) {
   return text
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
